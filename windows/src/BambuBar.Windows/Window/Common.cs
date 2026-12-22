@@ -101,7 +101,7 @@ public sealed class WindowServices
     public Action? InstallUpdate { get; init; }
     /// <summary>Posts a sample notification (the Notifications page's test button).</summary>
     public Action? TestNotification { get; init; }
-    /// <summary>beta: sounds, Discord and Telegram (the Notifications page's groups); null hides them.</summary>
+    /// <summary>bediz: sounds, Discord and Telegram (the Notifications page's groups); null hides them.</summary>
     public Core.App.RelayNotifier? Relay { get; init; }
 }
 
@@ -114,6 +114,9 @@ public static class WindowSettings
     public const string TrayShowsPercent = "trayShowsPercent";
     /// <summary>The language picked in Settings (a catalog code); missing follows Windows.</summary>
     public const string Language = "appLanguage";
+    /// <summary>bediz: the sidebar is hidden (the title bar's panel button), and the window stays above others (its pin).</summary>
+    public const string SidebarHidden = "bedizSidebarHidden";
+    public const string Pinned = "bedizPinned";
     /// <summary>The camera card on the Printer page is open (the Mac's "cameraOnPrinterPage").</summary>
     public const string CameraOnPrinterPage = "cameraOnPrinterPage";
 }

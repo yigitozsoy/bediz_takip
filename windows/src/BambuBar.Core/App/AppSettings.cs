@@ -21,10 +21,9 @@ public sealed class AppSettings
     }
 
     /// <summary>%APPDATA%\Bambu Bar (or Application Support on a Mac, for development).</summary>
-    public static string DefaultFolder => Path.Combine(
+    public static string DefaultFolder => Brand.DataFolder(
         OperatingSystem.IsWindows() ? Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData)
-            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Library", "Application Support"),
-        Brand.Folder);
+            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Library", "Application Support"));
 
     private static JsonObject Load(string? path)
     {
@@ -65,6 +64,34 @@ public sealed class AppSettings
         {
             if (value is null) _values.Remove(key);
             else _values[key] = JsonSerializer.SerializeToNode(value);
+            Save();
+        }
+    }
+
+    /// <summary>bediz's developer console: every key, and a value as its JSON text.</summary>
+    public IReadOnlyList<string> AllKeys()
+    {
+        lock (_gate) return [.. _values.Select(p => p.Key).Order(StringComparer.Ordinal)];
+    }
+
+    public string? RawJson(string key)
+    {
+        lock (_gate) return _values.TryGetPropertyValue(key, out var node) ? node?.ToJsonString() ?? "null" : null;
+    }
+
+    /// <summary>Sets a value from JSON text (a bare word is a string); null removes the key.</summary>
+    public void SetRawJson(string key, string? json)
+    {
+        lock (_gate)
+        {
+            if (json is null) _values.Remove(key);
+            else
+            {
+                JsonNode? node;
+                try { node = JsonNode.Parse(json); }
+                catch (JsonException) { node = JsonValue.Create(json); }
+                _values[key] = node;
+            }
             Save();
         }
     }

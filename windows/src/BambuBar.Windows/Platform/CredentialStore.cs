@@ -7,24 +7,39 @@ namespace BambuBar.Platform;
 /// <summary>
 /// Access codes in Windows Credential Manager, as generic credentials named "Bambu Bar/&lt;serial&gt;" for the current
 /// user (the Mac keeps them in the Keychain). Visible and removable in Control Panel → Credential Manager.
+/// bediz names them "bediz/&lt;serial&gt;"; a code beta saved ("BetaMonitor/&lt;serial&gt;") is still read, and copied
+/// under the new name the first time (the old one stays until the printer is forgotten).
 /// </summary>
 public sealed partial class CredentialStore : ISecretStore
 {
     private const string Prefix = Brand.Folder + "/";
+    private const string LegacyPrefix = Brand.LegacyFolder + "/";
     private const int CredTypeGeneric = 1;
     private const int CredPersistLocalMachine = 2;
     private const int ErrorNotFound = 1168;
 
     private static string Target(string serial) => Prefix + serial.ToUpperInvariant();
 
-    public string? AccessCode(string serial) => Read(Target(serial));
+    public string? AccessCode(string serial)
+    {
+        if (Read(Target(serial)) is { } code) return code;
+        var legacy = Read(LegacyPrefix + serial.ToUpperInvariant());
+        if (legacy is not null)
+        {
+            try { SetAccessCode(legacy, serial); }
+            catch (System.ComponentModel.Win32Exception) { /* Read from the old name again next time. */ }
+        }
+        return legacy;
+    }
 
     public void SetAccessCode(string code, string serial) => Write(Target(serial), serial.ToUpperInvariant(), code);
 
     public void RemoveAccessCode(string serial)
     {
-        if (!CredDelete(Target(serial), CredTypeGeneric, 0) && Marshal.GetLastPInvokeError() != ErrorNotFound)
-            throw new System.ComponentModel.Win32Exception(Marshal.GetLastPInvokeError());
+        // beta's copy goes too, or a forgotten printer's old code would come back through AccessCode.
+        foreach (var target in new[] { Target(serial), LegacyPrefix + serial.ToUpperInvariant() })
+            if (!CredDelete(target, CredTypeGeneric, 0) && Marshal.GetLastPInvokeError() != ErrorNotFound)
+                throw new System.ComponentModel.Win32Exception(Marshal.GetLastPInvokeError());
     }
 
     /// <summary>Any generic credential of this user under <paramref name="target"/>, e.g. the license record.</summary>

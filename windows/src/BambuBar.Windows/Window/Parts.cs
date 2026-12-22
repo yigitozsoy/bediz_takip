@@ -105,7 +105,7 @@ internal sealed class IssueBanner : Border
                 try { page = await Wiki.ResolveAsync(url); }
                 catch (Exception e) when (e is HttpRequestException or TaskCanceledException or InvalidOperationException) { }
                 W.Open(page ?? url);
-            }, size: 12);
+            }, fontSize: 12);
             wiki.Margin = new Thickness(6, 0, 0, 0);
             Ui.Tip(wiki, url.AbsoluteUri);
             row.Children.Add(wiki);
@@ -175,7 +175,7 @@ internal sealed class RefreshControl : StackPanel, IDisposable
         var glyph = Icons.Glyph(Icons.Refresh, 14);
         glyph.RenderTransform = _spin;
         glyph.RenderTransformOrigin = new Point(0.5, 0.5);
-        _button = new ChromeButton { Width = 32, Height = 32, Padding = new Thickness(0), Content = glyph, Look = ButtonLook.Standard, CornerRadius = Metrics.Round };
+        _button = new ChromeButton { Width = 32, Height = 32, Padding = new Thickness(0), Content = glyph, Look = ButtonLook.Icon, CornerRadius = Metrics.Round };
         AutomationProperties.SetName(_button, Loc.T("Refresh"));
         AutomationProperties.SetAcceleratorKey(_button, "Ctrl+R");
         Ui.Tip(_button, Loc.T("Ask the printer for a full status report"));
@@ -277,7 +277,7 @@ internal static class CameraCard
         {
             ctx.Settings.Set(WindowSettings.CameraOnPrinterPage, !shown);
             changed();
-        }, size: 12);
+        }, fontSize: 12);
         header.Children.Add(Ui.At(toggle, 3));
         var stack = new Stack { Spacing = 8, Children = { header } };
         AspectBox? box = null;

@@ -34,7 +34,7 @@ $ProgressPreference = 'SilentlyContinue'; $a = (irm https://api.github.com/repos
 - **Masaüstü widget'ları.** Küçük, orta, büyük; Rainmeter kurulumla birlikte gelir.
 - **Kolay kurulum.** Ağdaki yazıcıları bulur, erişim kodunu Bambu Studio / OrcaSlicer'dan kendisi okur.
 - **Anlaşılır hatalar.** Yazıcı hataları Bambu Lab'ın kendi metinleriyle, kodu ve wiki bağlantısıyla.
-- **Yerel ve sade.** Veriler yerel ağda kalır, kullanım verisi toplanmaz; tamga ailesiyle aynı 10 tema ve vurgu renkleri.
+- **Yerel ve sade.** Veriler yerel ağda kalır, kullanım verisi toplanmaz; tamga ailesiyle aynı arayüz (Windows 11 tarzı), 12 tema ve vurgu renkleri.
 
 Desteklenen yazıcılar: P2S, P1S, P1P, X1 / X1 Carbon / X1E, X2D, A1, A1 mini, A2L, H2D / H2D Pro / H2C / H2S, H3C.
 

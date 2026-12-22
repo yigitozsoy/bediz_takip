@@ -12,8 +12,8 @@ namespace BambuBar.Platform;
 /// </summary>
 public static class CrashLog
 {
-    public static string Folder { get; } =
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Brand.Folder, "Logs");
+    public static string Folder =>
+        Path.Combine(Brand.DataFolder(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)), "Logs");
 
     /// <summary>Set when the app starts letting go of everything.</summary>
     public static bool Quitting { get; set; }

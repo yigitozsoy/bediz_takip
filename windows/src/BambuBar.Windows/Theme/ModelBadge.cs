@@ -9,7 +9,7 @@ using BambuBar.Core.Model;
 namespace BambuBar.Theme;
 
 /// <summary>
-/// beta: under the Gamma theme the printer pictures give way to a badge in the app icon's style: the model's name
+/// bediz: under the tamga theme the printer pictures give way to a badge in the app icon's style: the model's name
 /// ("A1", "P2S", "X1C") in Palatino (Georgia's figures sit low, as old-style ones) on a rounded tile, with a smaller line under it where the name has one ("mini",
 /// "Pro"). The letters are drawn once per name on the UI thread (<see cref="Prepare"/>) as alpha masks; composing a
 /// badge is plain pixel work, so the widgets' writer can do it on its worker.
@@ -74,13 +74,13 @@ public static class ModelBadge
     }
 
     /// <summary>The badge for <paramref name="scene"/>'s model, <paramref name="width"/> × <paramref name="height"/>
-    /// pixels, in the Gamma palette's light or dark variant; null when its letters aren't drawn yet.</summary>
+    /// pixels, in the tamga palette's light or dark variant; null when its letters aren't drawn yet.</summary>
     public static Rgba? Render(PrinterArt.Scene scene, int width, int height, bool dark)
     {
         var (main, sub) = Lines(scene.Model);
         if (Ensure(main) is not { } big) return null;
         var small = sub is null ? null : Ensure(sub);
-        var p = GammaTheme.For(dark);
+        var p = TamgaTheme.For(dark);
         var tile = SpoolArt.Mix(p.Card, p.Text, dark ? 0.07 : 0.10);
         var ink = p.Text;
         var faint = p.Text2;

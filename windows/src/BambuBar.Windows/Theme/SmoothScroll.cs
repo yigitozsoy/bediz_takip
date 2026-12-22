@@ -7,7 +7,7 @@ using System.Windows.Media;
 namespace BambuBar.Theme;
 
 /// <summary>
-/// beta: smooth wheel scrolling for every <see cref="ScrollViewer"/> in the app. WPF's own moves a fixed three lines
+/// bediz: smooth wheel scrolling for every <see cref="ScrollViewer"/> in the app. WPF's own moves a fixed three lines
 /// (48 px) per wheel message whatever its size, so a precision touchpad, which sends many small ones, jumps and
 /// races. Here the distance follows the message's delta: a touchpad's small steps move at once, a mouse wheel's
 /// notches glide to their place over a few frames (at once when Windows' animations are off).

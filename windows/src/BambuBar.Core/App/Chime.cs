@@ -1,7 +1,7 @@
 namespace BambuBar.Core.App;
 
 /// <summary>
-/// beta's sounds, made in code (no sound files to copy or license), in the manner of a Bambu Lab printer's buzzer:
+/// bediz's sounds, made in code (no sound files to copy or license), in the manner of a Bambu Lab printer's buzzer:
 /// short clean beeps of a softened square wave (odd harmonics, rounded edges) in quick little figures. A finished print
 /// runs up a major arpeggio, a start is two rising beeps, a pause two equal ones, a cancel two falling, a failure
 /// three low ones, an alert alternates. 16-bit mono WAV.

@@ -72,6 +72,11 @@ public sealed class ToggleSwitch : ToggleButton
     protected override void OnRender(DrawingContext dc)
     {
         var on = IsChecked == true;
+        if (TamgaTheme.Active && !SystemParameters.HighContrast)
+        {
+            RenderTamga(dc, on);
+            return;
+        }
         var rect = new Rect(0.5, 0.5, Width - 1, Height - 1);
         var r = rect.Height / 2;
         if (on) dc.DrawRoundedRectangle(OnFill, null, new Rect(0, 0, Width, Height), Height / 2, Height / 2);
@@ -83,6 +88,20 @@ public sealed class ToggleSwitch : ToggleButton
         var cx = on ? Width - 10 - stretch / 2.0 : 10 + stretch / 2.0;
         var brush = on ? KnobOn : Stroke;
         dc.DrawRoundedRectangle(brush, null, new Rect(cx - knob - stretch / 2.0, cy - knob, 2 * knob + stretch, 2 * knob), knob, knob);
+    }
+
+    /// <summary>bediz: kamug's switch (widgets.ToggleSwitch): a thin track and a larger knob that overhangs it.</summary>
+    private void RenderTamga(DrawingContext dc, bool on)
+    {
+        // From the text's colour, so it follows the page's own theme.
+        var dark = TryFindResource(ThemeKeys.TextPrimary) is SolidColorBrush { Color.R: > 128 };
+        const double track = 14, knob = 9;
+        var cy = Height / 2;
+        var rail = on ? OnFill : Palette.Brush(dark ? Color.FromRgb(0x4a, 0x4a, 0x4a) : Color.FromRgb(0xc4, 0xc4, 0xc4));
+        dc.DrawRoundedRectangle(rail, null, new Rect(2, cy - track / 2, Width - 4, track), track / 2, track / 2);
+        var center = new Point(on ? Width - knob - 1 : knob + 1, cy);
+        dc.DrawEllipse(Palette.Brush(Color.FromArgb(70, 0, 0, 0)), null, new Point(center.X, cy + 1), knob, knob);
+        dc.DrawEllipse(on ? KnobOn : dark ? Palette.Brush(Color.FromRgb(0x9e, 0x9e, 0x9e)) : Brushes.White, null, center, knob, knob);
     }
 }
 

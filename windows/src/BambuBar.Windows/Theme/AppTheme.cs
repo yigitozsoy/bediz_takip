@@ -37,8 +37,8 @@ public static class AppTheme
         get
         {
             if (SystemParameters.HighContrast) return ThemeVariant.HighContrast;
-            // beta: a Gamma variant picked in Settings decides light or dark; "system" and "classic" ask Windows.
-            if (GammaTheme.Fixed is { } fixedVariant) return fixedVariant.Dark ? ThemeVariant.Dark : ThemeVariant.Light;
+            // bediz: a tamga variant picked in Settings decides light or dark; "system" and "classic" ask Windows.
+            if (TamgaTheme.Fixed is { } fixedVariant) return fixedVariant.Dark ? ThemeVariant.Dark : ThemeVariant.Light;
             try
             {
                 using var key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
@@ -60,7 +60,7 @@ public static class AppTheme
     /// <summary>Windows 11: rounded corners on request, and Segoe Fluent Icons.</summary>
     public static bool IsWindows11 => OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000);
 
-    /// <summary>The beta theme or accent changed in Settings: restyle what's open (on the UI thread).</summary>
+    /// <summary>The bediz theme or accent changed in Settings: restyle what's open (on the UI thread).</summary>
     public static void NotifyChanged()
     {
         _last = Current;

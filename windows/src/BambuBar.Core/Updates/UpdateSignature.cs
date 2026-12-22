@@ -4,11 +4,11 @@ namespace BambuBar.Core.Updates;
 /// Checks a download against its appcast item's <c>sparkle:edSignature</c>: Ed25519 (RFC 8032, not prehashed) over
 /// the whole file, made on the Mac by Sparkle's <c>sign_update</c> in scripts/appcast.sh. Windows trusts the same key
 /// as the Mac (SUPublicEDKey in Resources/Sparkle-Info.plist); its private half never leaves the Mac's keychain.
-/// .NET has no Ed25519; beta's own <see cref="Ed25519"/> verifies (Bambu Bar used BouncyCastle).
+/// .NET has no Ed25519; bediz's own <see cref="Ed25519"/> verifies (Bambu Bar used BouncyCastle).
 /// </summary>
 public sealed class UpdateSignature
 {
-    /// <summary>beta's update key (not Bambu Bar's): 32 bytes, Base64. Its private half is the
+    /// <summary>bediz's update key (not Bambu Bar's): 32 bytes, Base64. Its private half is the
     /// PRINTPULSE_UPDATE_KEY GitHub secret; <c>bambubar --update-keygen</c> makes a new pair.</summary>
     public const string SparklePublicKey = "dgsl9WZHvsz9BDAL8/e/rriCGPSRMTsr6GLxbT2W62A=";
 

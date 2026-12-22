@@ -33,7 +33,7 @@ internal sealed class SetupSection : PanelSection
         var setUp = new ChromeButton
         {
             Look = ButtonLook.Accent, CornerRadius = Metrics.Button, Height = Metrics.ControlHeight, HorizontalAlignment = HorizontalAlignment.Stretch,
-            Content = Ui.Text(Loc.T("Set Up…"), Ramp.Control, FontWeights.SemiBold, ThemeKeys.TextOnAccent),
+            Content = Ui.Text(Loc.T("Set Up…"), Ramp.Control, FontWeights.SemiBold, ThemeKeys.TextOnPrimary),
         };
         AutomationProperties.SetName(setUp, Loc.T("Set Up…"));
         setUp.Click += (_, _) => Ctx.Navigate(PanelDestination.Setup, null);

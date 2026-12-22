@@ -14,11 +14,12 @@ namespace BambuBar.AppWindow;
 /// and 11.5 pt.</summary>
 internal static class WRamp
 {
-    public const double PageTitle = 28;
-    public const double Subtitle = 14;
-    public const double GroupTitle = 14;
-    public const double Body = 14;
-    public const double Detail = 13;
+    // bediz: kamug's Fluent sizes (20 for a page, 13 for rows, 12 for the rest); the classic look keeps Windows'.
+    public static double PageTitle => TamgaTheme.Active ? 20 : 28;
+    public static double Subtitle => TamgaTheme.Active ? 12 : 14;
+    public static double GroupTitle => TamgaTheme.Active ? 13 : 14;
+    public static double Body => TamgaTheme.Active ? 13 : 14;
+    public static double Detail => TamgaTheme.Active ? 12 : 13;
     public const double Note = 12;
 }
 
@@ -59,6 +60,8 @@ internal static class W
             fe.Margin = new Thickness(0, 0, 8, 0);
             fe.VerticalAlignment = VerticalAlignment.Center;
         }
+        // kamug's section titles are words alone.
+        if (TamgaTheme.Active) icon.Visibility = Visibility.Collapsed;
         header.Children.Add(icon);
         var label = Ui.Text(title, WRamp.GroupTitle, FontWeights.SemiBold);
         AutomationProperties.SetHeadingLevel(label, AutomationHeadingLevel.Level2);
@@ -131,12 +134,12 @@ internal static class W
     public static ChromeButton Button(string text, Action? click, bool accent = false, bool small = false, string? glyph = null)
     {
         var label = Ui.Text(text, small ? WRamp.Detail : WRamp.Body, accent ? FontWeights.SemiBold : FontWeights.Normal,
-            accent ? ThemeKeys.TextOnAccent : ThemeKeys.TextPrimary);
+            accent ? ThemeKeys.TextOnPrimary : ThemeKeys.TextPrimary);
         UIElement content = label;
         if (glyph is not null)
         {
             label.Margin = new Thickness(8, 0, 0, 0);
-            content = new StackPanel { Orientation = Orientation.Horizontal, Children = { Icons.Glyph(glyph, small ? 12 : 14, accent ? ThemeKeys.TextOnAccent : ThemeKeys.TextPrimary), label } };
+            content = new StackPanel { Orientation = Orientation.Horizontal, Children = { Icons.Glyph(glyph, small ? 12 : 14, accent ? ThemeKeys.TextOnPrimary : ThemeKeys.TextPrimary), label } };
         }
         var button = new ChromeButton
         {
@@ -151,7 +154,7 @@ internal static class W
 
     private static readonly Dictionary<int, System.Windows.Media.Imaging.BitmapImage?> AppIcons = [];
 
-    /// <summary>Bambu Bar's icon (AppIcon.png beside the exe, as toasts show it) decoded at <paramref name="pixels"/>
+    /// <summary>bediz's icon (AppIcon.png beside the exe, as toasts show it) decoded at <paramref name="pixels"/>
     /// wide; null in a build without the file.</summary>
     public static System.Windows.Media.Imaging.BitmapImage? AppIcon(int pixels)
     {
@@ -179,8 +182,9 @@ internal static class W
     }
 
     /// <summary>A text button in the link colour (the Mac's .link buttons and Links).</summary>
-    public static ChromeButton Link(string text, Action click, string? glyph = null, double size = WRamp.Detail)
+    public static ChromeButton Link(string text, Action click, string? glyph = null, double? fontSize = null)
     {
+        var size = fontSize ?? WRamp.Detail;
         var label = Ui.Text(text, size, null, ThemeKeys.TextLink);
         UIElement content = label;
         if (glyph is not null)

@@ -115,7 +115,7 @@ public static class Icons
                 Fill(new EllipseGeometry(new Point(8, 8), 1.5, 1.5));
                 break;
             case Vector.Bulb or Vector.BulbLit:
-                // beta: a pendant lamp (cord, shade) rather than a cartoon bulb; lit, the shade fills and casts rays.
+                // bediz: a pendant lamp (cord, shade) rather than a cartoon bulb; lit, the shade fills and casts rays.
                 var shade = Geometry.Parse("M8,4.2 C5.2,4.2 3,6.4 2.6,9.2 L13.4,9.2 C13,6.4 10.8,4.2 8,4.2 Z");
                 Stroke(Geometry.Parse("M8,0.8 L8,4.2"), 1.3);
                 if (icon == Vector.BulbLit)
@@ -154,7 +154,7 @@ public static class Icons
         return Boxed(canvas, size);
     }
 
-    /// <summary>beta: a 3D printer in line art, after Bambu Lab's enclosed ones: the case, the AMS on top, the
+    /// <summary>bediz: a 3D printer in line art, after Bambu Lab's enclosed ones: the case, the AMS on top, the
     /// gantry with its toolhead and the build plate. In the theme colour <paramref name="brushKey"/>.</summary>
     public static FrameworkElement Printer3D(double size, string brushKey)
     {

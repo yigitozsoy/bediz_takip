@@ -7,7 +7,7 @@ namespace BambuBar.Notifications;
 /// Print notifications (P3.7; the Mac's Notifier). Core decides when and what (started, paused, finished, failed,
 /// canceled, a new serious HMS error) and names each one <c>&lt;kind&gt;.&lt;serial&gt;</c>.
 /// <para>
-/// beta: shown through the tray icon (<see cref="Tray.TrayIcon.Notify"/>), which Windows 10 and 11 file as an
+/// bediz: shown through the tray icon (<see cref="Tray.TrayIcon.Notify"/>), which Windows 10 and 11 file as an
 /// ordinary notification under the app's AppUserModelID. Bambu Bar used WinRT toasts; their projection is a 53 MB
 /// library, for what the tray icon already does. A click opens <c>&lt;scheme&gt;://printer/&lt;serial&gt;</c>: that
 /// printer's page.

@@ -24,8 +24,8 @@ public static class ThemeResources
         void Put(string key, Color color) => d[key] = Palette.Brush(color);
         static Color C(uint argb) => Color.FromArgb((byte)(argb >> 24), (byte)(argb >> 16), (byte)(argb >> 8), (byte)argb);
 
-        var gamma = GammaTheme.Active && variant != ThemeVariant.HighContrast;
-        if (gamma) Gamma(d, variant == ThemeVariant.Dark);
+        var tamga = TamgaTheme.Active && variant != ThemeVariant.HighContrast;
+        if (tamga) Tamga(d, variant == ThemeVariant.Dark);
         else switch (variant)
         {
             case ThemeVariant.Light:
@@ -112,7 +112,14 @@ public static class ThemeResources
                 break;
         }
 
-        if (variant != ThemeVariant.HighContrast && !gamma) Glass(d, variant == ThemeVariant.Dark);
+        if (variant != ThemeVariant.HighContrast && !tamga) Glass(d, variant == ThemeVariant.Dark);
+        if (!tamga)
+        {
+            d[ThemeKeys.PrimaryFill] = d[ThemeKeys.AccentFill];
+            d[ThemeKeys.PrimaryHover] = d[ThemeKeys.AccentHover];
+            d[ThemeKeys.PrimaryPressed] = d[ThemeKeys.AccentPressed];
+            d[ThemeKeys.TextOnPrimary] = d[ThemeKeys.TextOnAccent];
+        }
 
         // Segoe UI Variable on Windows 11; WPF falls back along the list (Segoe UI on Windows 10).
         d[ThemeKeys.FontText] = new FontFamily("Segoe UI Variable Text, Segoe UI");
@@ -126,41 +133,44 @@ public static class ThemeResources
     }
 
     /// <summary>
-    /// beta's Gamma Player look: flat surfaces on the variant's background (AMOLED black by default), no strokes
-    /// or gradients, Gamma's text greys, and the picked accent as a solid fill.
+    /// bediz's kamug look (fluent_stylesheet in kamug/theme.py): flat surfaces on the variant's background, cards and
+    /// controls with a faint edge, no gradients, kamug's text greys, and the picked accent as a solid fill.
     /// </summary>
-    private static void Gamma(ResourceDictionary d, bool dark)
+    private static void Tamga(ResourceDictionary d, bool dark)
     {
         void Put(string key, Color color) => d[key] = Palette.Brush(color);
-        var c = GammaTheme.For(dark);
-        var accent = GammaTheme.Accent;
-        var control = dark ? c.Surface : c.SurfaceHover;
-        var controlHover = dark ? c.SurfaceHover : SpoolArt.Mix(c.SurfaceHover, Colors.Black, 0.06);
+        var c = TamgaTheme.For(dark);
+        var accent = TamgaTheme.AccentOn(dark);
+        var ink = dark ? Colors.White : Colors.Black;
         Put(ThemeKeys.TextPrimary, c.Text);
         Put(ThemeKeys.TextSecondary, c.Text2);
         Put(ThemeKeys.TextTertiary, c.Text3);
-        Put(ThemeKeys.TextOnAccent, GammaTheme.OnAccent);
-        Put(ThemeKeys.TextLink, Palette.Ink(accent, dark));
+        Put(ThemeKeys.TextOnAccent, TamgaTheme.OnFill(accent));
+        Put(ThemeKeys.TextLink, Palette.Ink(TamgaTheme.Accent, dark));
         Put(ThemeKeys.PanelBackground, c.Bg);
         Put(ThemeKeys.PanelStroke, c.Divider);
-        Put(ThemeKeys.CardFill, dark ? c.Card : c.Surface);
-        Put(ThemeKeys.CardStroke, Colors.Transparent);
+        Put(ThemeKeys.CardFill, c.Card);
+        Put(ThemeKeys.CardStroke, Palette.WithAlpha(ink, 0.06));
         Put(ThemeKeys.SubtleHover, c.Hover);
         Put(ThemeKeys.SubtlePressed, c.Pressed);
-        Put(ThemeKeys.ControlFill, control);
-        Put(ThemeKeys.ControlHover, controlHover);
-        Put(ThemeKeys.ControlPressed, SpoolArt.Mix(controlHover, dark ? Colors.White : Colors.Black, 0.06));
-        Put(ThemeKeys.ControlStroke, Colors.Transparent);
+        Put(ThemeKeys.ControlFill, Palette.WithAlpha(Colors.White, dark ? 0.055 : 0.72));
+        Put(ThemeKeys.ControlHover, dark ? Palette.WithAlpha(Colors.White, 0.095) : Palette.WithAlpha(Color.FromRgb(0xF9, 0xF9, 0xF9), 0.55));
+        Put(ThemeKeys.ControlPressed, c.Pressed);
+        Put(ThemeKeys.ControlStroke, Palette.WithAlpha(ink, 0.08));
         Put(ThemeKeys.ControlSelected, Palette.WithAlpha(accent, dark ? 0.22 : 0.18));
-        Put(ThemeKeys.Track, dark ? c.SurfaceHover : SpoolArt.Mix(c.SurfaceHover, Colors.Black, 0.04));
+        Put(ThemeKeys.Track, SpoolArt.Mix(c.Card, c.Text, dark ? 0.16 : 0.13));
         Put(ThemeKeys.Divider, c.Divider);
-        Put(ThemeKeys.FlyoutFill, dark ? c.Card : c.Bg);
+        Put(ThemeKeys.FlyoutFill, c.Card);
         Put(ThemeKeys.FlyoutStroke, c.Divider);
         Put(ThemeKeys.FocusOuter, c.Text);
         Put(ThemeKeys.FocusInner, c.Bg);
         Put(ThemeKeys.AccentFill, accent);
         Put(ThemeKeys.AccentHover, SpoolArt.Mix(accent, Colors.White, 0.15));
         Put(ThemeKeys.AccentPressed, SpoolArt.Mix(accent, Colors.Black, 0.10));
+        Put(ThemeKeys.PrimaryFill, c.ButtonBg);
+        Put(ThemeKeys.PrimaryHover, SpoolArt.Mix(c.ButtonBg, c.ButtonFg, 0.10));
+        Put(ThemeKeys.PrimaryPressed, SpoolArt.Mix(c.ButtonBg, c.ButtonFg, 0.18));
+        Put(ThemeKeys.TextOnPrimary, c.ButtonFg);
     }
 
     /// <summary>

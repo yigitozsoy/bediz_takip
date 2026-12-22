@@ -37,6 +37,7 @@ public sealed class Discovery : IDisposable
     private readonly EventPump<DiscoveredPrinter> _found;
     private readonly EventPump<bool> _blockedEvents;
     private readonly IReadOnlyList<int> _ports;
+    private readonly IPAddress _listenOn;
     private readonly List<Socket> _sockets = [];
     private readonly object _gate = new();
     private CancellationTokenSource? _stop;
@@ -53,9 +54,12 @@ public sealed class Discovery : IDisposable
     public Func<bool>? InboundBlocked { get; set; }
 
     /// <param name="extraPorts">Where else to listen, besides the ports printers use (the mock fleet's).</param>
-    public Discovery(IEnumerable<int>? extraPorts = null)
+    /// <param name="listenOn">The address to bind: every network (the app), or loopback for tests, which then never
+    /// trip Windows Firewall's "allow this app on networks?" prompt.</param>
+    public Discovery(IEnumerable<int>? extraPorts = null, IPAddress? listenOn = null)
     {
         _ports = [2021, 1990, .. extraPorts ?? []];
+        _listenOn = listenOn ?? IPAddress.Any;
         _found = new(p => OnFound?.Invoke(p));
         _blockedEvents = new(b => OnBlocked?.Invoke(b));
     }
@@ -82,7 +86,7 @@ public sealed class Discovery : IDisposable
             token = _stop.Token;
             foreach (var port in _ports)
             {
-                if (OpenSocket(port) is { } socket) _sockets.Add(socket);
+                if (OpenSocket(port, _listenOn) is { } socket) _sockets.Add(socket);
             }
         }
         foreach (var socket in _sockets.ToList()) _ = Task.Run(() => ListenAsync(socket, token), token);
@@ -155,7 +159,7 @@ public sealed class Discovery : IDisposable
         _blockedEvents.Post(value);
     }
 
-    private static Socket? OpenSocket(int port)
+    private static Socket? OpenSocket(int port, IPAddress listenOn)
     {
         var socket = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
         try
@@ -165,7 +169,7 @@ public sealed class Discovery : IDisposable
             socket.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.ReuseAddress, true);
             if (!OperatingSystem.IsWindows()) TrySetReusePort(socket);
             socket.EnableBroadcast = true;
-            socket.Bind(new IPEndPoint(IPAddress.Any, port));
+            socket.Bind(new IPEndPoint(listenOn, port));
             try
             {
                 socket.SetSocketOption(SocketOptionLevel.IP, SocketOptionName.AddMembership, new MulticastOption(Group, IPAddress.Any));

@@ -9,9 +9,9 @@ using BambuBar.Core.Model;
 namespace BambuBar.Theme;
 
 /// <summary>
-/// The printer on the job card: the model's badge under the Gamma theme, Core's drawing in the classic look.
-/// beta dropped Bambu Bar's live 3D model (HelixToolkit over Direct3D 11): it cost about 30 MB of libraries and a
-/// graphics device for a picture the Gamma theme doesn't show.
+/// The printer on the job card: the model's badge under the tamga theme, Core's drawing in the classic look.
+/// bediz dropped Bambu Bar's live 3D model (HelixToolkit over Direct3D 11): it cost about 30 MB of libraries and a
+/// graphics device for a picture the tamga theme doesn't show.
 /// </summary>
 public sealed class PrinterPicture : Grid
 {

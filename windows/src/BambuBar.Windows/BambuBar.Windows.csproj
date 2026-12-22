@@ -2,7 +2,7 @@
   <!-- The Windows app: tray icon, panel, window, widgets host. Windows 10 1903+ and 11, x64 and ARM64 (ledger D9). -->
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <!-- beta: no Windows SDK projection (53 MB): notifications go through the tray icon. Windows 10 1903+ and 11. -->
+    <!-- bediz: no Windows SDK projection (53 MB): notifications go through the tray icon. Windows 10 1903+ and 11. -->
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <!-- NotifyIcon for the tray (WPF has none). -->
@@ -13,16 +13,16 @@
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
     <RootNamespace>BambuBar</RootNamespace>
-    <AssemblyName>beta</AssemblyName>
+    <AssemblyName>bediz</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <ApplicationIcon>Assets\BetaMonitor.ico</ApplicationIcon>
-    <AssemblyTitle>Bambu Bar</AssemblyTitle>
+    <ApplicationIcon>Assets\bediz.ico</ApplicationIcon>
+    <AssemblyTitle>bediz</AssemblyTitle>
     <!-- Source-generated Win32 interop (LibraryImport): tray, WM_COPYDATA, Credential Manager. -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- beta: Brand (the app's name, folders, link scheme) everywhere. -->
+    <!-- bediz: Brand (the app's name, folders, link scheme) everywhere. -->
     <Using Include="BambuBar.Core" />
   </ItemGroup>
 

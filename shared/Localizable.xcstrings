@@ -6759,7 +6759,7 @@
       }
     },
     "Accent color": {
-      "comment": "Windows: beta, Settings → Appearance, the accent swatches",
+      "comment": "Windows: bediz, Settings → Appearance, the accent swatches",
       "extractionState": "manual",
       "localizations": {
         "tr": {
@@ -8448,7 +8448,7 @@
       }
     },
     "And %@ older prints, counted above.": {
-      "comment": "Windows: beta, History: more prints than the list shows; %@ is a number",
+      "comment": "Windows: bediz, History: more prints than the list shows; %@ is a number",
       "extractionState": "manual",
       "localizations": {
         "tr": {
@@ -8460,7 +8460,7 @@
       }
     },
     "Appearance": {
-      "comment": "Windows: beta, Settings group: theme and accent",
+      "comment": "Windows: bediz, Settings group: theme and accent",
       "extractionState": "manual",
       "localizations": {
         "tr": {
@@ -8472,7 +8472,7 @@
       }
     },
     "Apply": {
-      "comment": "Windows: beta, Settings → Appearance, applies the custom color",
+      "comment": "Windows: bediz, Settings → Appearance, applies the custom color",
       "extractionState": "manual",
       "localizations": {
         "tr": {
@@ -13172,7 +13172,7 @@
       }
     },
     "Bot token": {
-      "comment": "Windows: beta, Telegram bot token",
+      "comment": "Windows: bediz, Telegram bot token",
       "extractionState": "manual",
       "localizations": {
         "tr": {
@@ -16170,7 +16170,7 @@
       }
     },
     "Chat ID": {
-      "comment": "Windows: beta, Telegram chat id",
+      "comment": "Windows: bediz, Telegram chat id",
       "extractionState": "manual",
       "localizations": {
         "tr": {
@@ -18736,7 +18736,7 @@
       }
     },
     "Classic": {
-      "comment": "Windows: beta, theme: Bambu Bar's original look (the name follows in parentheses)",
+      "comment": "Windows: bediz, theme: Bambu Bar's original look (the name follows in parentheses)",
       "extractionState": "manual",
       "localizations": {
         "tr": {
@@ -18961,7 +18961,7 @@
       }
     },
     "Close": {
-      "comment": "Windows: beta, the window's close button in the title bar",
+      "comment": "Windows: bediz, the window's close button in the title bar",
       "extractionState": "manual",
       "localizations": {
         "tr": {
@@ -19716,7 +19716,7 @@
       }
     },
     "Connected. Notifications also go to this channel.": {
-      "comment": "Windows: beta, Discord status",
+      "comment": "Windows: bediz, Discord status",
       "extractionState": "manual",
       "localizations": {
         "tr": {
@@ -19728,7 +19728,7 @@
       }
     },
     "Connected. Notifications also go to this chat.": {
-      "comment": "Windows: beta, Telegram status",
+      "comment": "Windows: bediz, Telegram status",
       "extractionState": "manual",
       "localizations": {
         "tr": {
@@ -21016,7 +21016,7 @@
       }
     },
     "Couldn't reach the server.": {
-      "comment": "Windows: beta, Error",
+      "comment": "Windows: bediz, Error",
       "extractionState": "manual",
       "localizations": {
         "tr": {
@@ -21028,7 +21028,7 @@
       }
     },
     "Couldn't send: %@": {
-      "comment": "Windows: beta, Status; %@ is the reason",
+      "comment": "Windows: bediz, Status; %@ is the reason",
       "extractionState": "manual",
       "localizations": {
         "tr": {
@@ -21358,7 +21358,7 @@
       }
     },
     "Custom color (#RRGGBB)": {
-      "comment": "Windows: beta, Settings → Appearance, a hex accent",
+      "comment": "Windows: bediz, Settings → Appearance, a hex accent",
       "extractionState": "manual",
       "localizations": {
         "tr": {
@@ -23924,14 +23924,14 @@
         }
       }
     },
-    "Ended while beta was closed": {
-      "comment": "Windows: beta, History: prints whose end wasn't seen",
+    "Ended while bediz was closed": {
+      "comment": "Windows: bediz, History: prints whose end wasn't seen",
       "extractionState": "manual",
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "beta kapalıyken bitti"
+            "value": "bediz kapalıyken bitti"
           }
         }
       }
@@ -24150,7 +24150,7 @@
       }
     },
     "Enter both the bot token and the chat ID.": {
-      "comment": "Windows: beta, Telegram status",
+      "comment": "Windows: bediz, Telegram status",
       "extractionState": "manual",
       "localizations": {
         "tr": {
@@ -24799,14 +24799,14 @@
         }
       }
     },
-    "Every print beta saw end, and how it went.": {
-      "comment": "Windows: beta, History page subtitle",
+    "Every print bediz saw end, and how it went.": {
+      "comment": "Windows: bediz, History page subtitle",
       "extractionState": "manual",
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "beta'nın gördüğü her baskı ve nasıl bittiği."
+            "value": "bediz'in gördüğü her baskı ve nasıl bittiği."
           }
         }
       }
@@ -25769,7 +25769,7 @@
       }
     },
     "Find": {
-      "comment": "Windows: beta, Button: find the Telegram chat id",
+      "comment": "Windows: bediz, Button: find the Telegram chat id",
       "extractionState": "manual",
       "localizations": {
         "tr": {
@@ -27503,7 +27503,7 @@
       }
     },
     "Found your chat. Press Save or Send Test.": {
-      "comment": "Windows: beta, Telegram status",
+      "comment": "Windows: bediz, Telegram status",
       "extractionState": "manual",
       "localizations": {
         "tr": {
@@ -27621,7 +27621,7 @@
       }
     },
     "Free · MIT License": {
-      "comment": "Windows: beta, About page, the license row",
+      "comment": "Windows: bediz, About page, the license row",
       "extractionState": "manual",
       "localizations": {
         "tr": {
@@ -29761,7 +29761,7 @@
       }
     },
     "History": {
-      "comment": "Windows: beta, Sidebar page: print history",
+      "comment": "Windows: bediz, Sidebar page: print history",
       "extractionState": "manual",
       "localizations": {
         "tr": {
@@ -30838,7 +30838,7 @@
       }
     },
     "In Discord: Server Settings → Integrations → Webhooks → New Webhook, then Copy Webhook URL. It's kept in Windows Credential Manager.": {
-      "comment": "Windows: beta, Discord help",
+      "comment": "Windows: bediz, Discord help",
       "extractionState": "manual",
       "localizations": {
         "tr": {
@@ -32552,7 +32552,7 @@
       }
     },
     "Last 7 days": {
-      "comment": "Windows: beta, History stat: prints in the last week",
+      "comment": "Windows: bediz, History stat: prints in the last week",
       "extractionState": "manual",
       "localizations": {
         "tr": {
@@ -33952,7 +33952,7 @@
       }
     },
     "Listen": {
-      "comment": "Windows: beta, Notifications: sound preview buttons",
+      "comment": "Windows: bediz, Notifications: sound preview buttons",
       "extractionState": "manual",
       "localizations": {
         "tr": {
@@ -34390,7 +34390,7 @@
       }
     },
     "Longest print": {
-      "comment": "Windows: beta, History row",
+      "comment": "Windows: bediz, History row",
       "extractionState": "manual",
       "localizations": {
         "tr": {
@@ -34721,7 +34721,7 @@
       }
     },
     "Looking…": {
-      "comment": "Windows: beta, Status while looking for the chat id",
+      "comment": "Windows: bediz, Status while looking for the chat id",
       "extractionState": "manual",
       "localizations": {
         "tr": {
@@ -34950,7 +34950,7 @@
       "shouldTranslate": false
     },
     "Make a bot with @BotFather and paste its token. Send your bot any message, then press Find to fill in the chat ID.": {
-      "comment": "Windows: beta, Telegram help",
+      "comment": "Windows: bediz, Telegram help",
       "extractionState": "manual",
       "localizations": {
         "tr": {
@@ -35280,13 +35280,25 @@
       }
     },
     "Materials": {
-      "comment": "Windows: beta, History row: filament materials used",
+      "comment": "Windows: bediz, History row: filament materials used",
       "extractionState": "manual",
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
             "value": "Malzemeler"
+          }
+        }
+      }
+    },
+    "Maximize": {
+      "comment": "Windows: bediz, title bar",
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ekranı kapla"
           }
         }
       }
@@ -36039,6 +36051,18 @@
         }
       }
     },
+    "Minimize": {
+      "comment": "Windows: bediz, title bar",
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Simge durumuna küçült"
+          }
+        }
+      }
+    },
     "Model": {
       "localizations": {
         "cs": {
@@ -36141,6 +36165,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "型號"
+          }
+        }
+      }
+    },
+    "More": {
+      "comment": "Windows: bediz, title bar, the ••• menu",
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diğer"
           }
         }
       }
@@ -37211,7 +37247,7 @@
       }
     },
     "No messages yet. Send your bot a message in Telegram, then try again.": {
-      "comment": "Windows: beta, Telegram status",
+      "comment": "Windows: bediz, Telegram status",
       "extractionState": "manual",
       "localizations": {
         "tr": {
@@ -37647,7 +37683,7 @@
       }
     },
     "No prints yet": {
-      "comment": "Windows: beta, History page, empty",
+      "comment": "Windows: bediz, History page, empty",
       "extractionState": "manual",
       "localizations": {
         "tr": {
@@ -45110,7 +45146,7 @@
       }
     },
     "Play a sound with each notification": {
-      "comment": "Windows: beta, Notifications: sound switch",
+      "comment": "Windows: bediz, Notifications: sound switch",
       "extractionState": "manual",
       "localizations": {
         "tr": {
@@ -45871,7 +45907,7 @@
       }
     },
     "Print History": {
-      "comment": "Windows: beta, History page title",
+      "comment": "Windows: bediz, History page title",
       "extractionState": "manual",
       "localizations": {
         "tr": {
@@ -46837,7 +46873,7 @@
       }
     },
     "Print time": {
-      "comment": "Windows: beta, History stat: total time spent printing",
+      "comment": "Windows: bediz, History stat: total time spent printing",
       "extractionState": "manual",
       "localizations": {
         "tr": {
@@ -46848,14 +46884,14 @@
         }
       }
     },
-    "beta on GitHub": {
-      "comment": "Windows: beta, About page link to the repository",
+    "bediz on GitHub": {
+      "comment": "Windows: bediz, About page link to the repository",
       "extractionState": "manual",
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "GitHub'da beta"
+            "value": "GitHub'da bediz"
           }
         }
       }
@@ -48137,7 +48173,7 @@
       }
     },
     "Prints": {
-      "comment": "Windows: beta, History stat: number of prints",
+      "comment": "Windows: bediz, History stat: number of prints",
       "extractionState": "manual",
       "localizations": {
         "tr": {
@@ -48260,14 +48296,14 @@
         }
       }
     },
-    "Prints show up here once beta sees one end.": {
-      "comment": "Windows: beta, History page, empty",
+    "Prints show up here once bediz sees one end.": {
+      "comment": "Windows: bediz, History page, empty",
       "extractionState": "manual",
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "beta bir baskının bittiğini gördüğünde burada görünür."
+            "value": "bediz bir baskının bittiğini gördüğünde burada görünür."
           }
         }
       }
@@ -49231,7 +49267,7 @@
       }
     },
     "Recent prints": {
-      "comment": "Windows: beta, History group: the list of prints",
+      "comment": "Windows: bediz, History group: the list of prints",
       "extractionState": "manual",
       "localizations": {
         "tr": {
@@ -49880,7 +49916,7 @@
       }
     },
     "Removed.": {
-      "comment": "Windows: beta, Status after clearing",
+      "comment": "Windows: bediz, Status after clearing",
       "extractionState": "manual",
       "localizations": {
         "tr": {
@@ -50205,6 +50241,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "立即重新啟動"
+          }
+        }
+      }
+    },
+    "Restore Down": {
+      "comment": "Windows: bediz, title bar",
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Önceki boyuta getir"
           }
         }
       }
@@ -51165,7 +51213,7 @@
       }
     },
     "Same as Windows": {
-      "comment": "Windows: beta, theme that follows Windows' light/dark",
+      "comment": "Windows: bediz, theme that follows Windows' light/dark",
       "extractionState": "manual",
       "localizations": {
         "tr": {
@@ -51389,7 +51437,7 @@
       }
     },
     "Saved.": {
-      "comment": "Windows: beta, Status after saving",
+      "comment": "Windows: bediz, Status after saving",
       "extractionState": "manual",
       "localizations": {
         "tr": {
@@ -51720,7 +51768,7 @@
       }
     },
     "Send Test": {
-      "comment": "Windows: beta, Button: send a test message",
+      "comment": "Windows: bediz, Button: send a test message",
       "extractionState": "manual",
       "localizations": {
         "tr": {
@@ -51838,7 +51886,7 @@
       }
     },
     "Sending…": {
-      "comment": "Windows: beta, Status while sending",
+      "comment": "Windows: bediz, Status while sending",
       "extractionState": "manual",
       "localizations": {
         "tr": {
@@ -51850,7 +51898,7 @@
       }
     },
     "Sent. Check Telegram.": {
-      "comment": "Windows: beta, Status",
+      "comment": "Windows: bediz, Status",
       "extractionState": "manual",
       "localizations": {
         "tr": {
@@ -51862,7 +51910,7 @@
       }
     },
     "Sent. Check your Discord channel.": {
-      "comment": "Windows: beta, Status",
+      "comment": "Windows: bediz, Status",
       "extractionState": "manual",
       "localizations": {
         "tr": {
@@ -54950,6 +54998,18 @@
         }
       }
     },
+    "Side panel": {
+      "comment": "Windows: bediz, title bar, shows or hides the sidebar",
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yan panel"
+          }
+        }
+      }
+    },
     "Silent": {
       "comment": "Print speed profile",
       "localizations": {
@@ -55485,7 +55545,7 @@
       }
     },
     "Sounds": {
-      "comment": "Windows: beta, Notifications group: sound effects",
+      "comment": "Windows: bediz, Notifications group: sound effects",
       "extractionState": "manual",
       "localizations": {
         "tr": {
@@ -57520,7 +57580,7 @@
       }
     },
     "Success rate": {
-      "comment": "Windows: beta, History stat",
+      "comment": "Windows: bediz, History stat",
       "extractionState": "manual",
       "localizations": {
         "tr": {
@@ -57532,7 +57592,7 @@
       }
     },
     "Summary": {
-      "comment": "Windows: beta, History group: how prints ended",
+      "comment": "Windows: bediz, History group: how prints ended",
       "extractionState": "manual",
       "localizations": {
         "tr": {
@@ -58817,7 +58877,7 @@
       }
     },
     "The Discord webhook address isn't valid.": {
-      "comment": "Windows: beta, Error",
+      "comment": "Windows: bediz, Error",
       "extractionState": "manual",
       "localizations": {
         "tr": {
@@ -58829,7 +58889,7 @@
       }
     },
     "The Telegram bot token isn't valid.": {
-      "comment": "Windows: beta, Error",
+      "comment": "Windows: bediz, Error",
       "extractionState": "manual",
       "localizations": {
         "tr": {
@@ -58841,7 +58901,7 @@
       }
     },
     "The Telegram chat ID isn't valid.": {
-      "comment": "Windows: beta, Error",
+      "comment": "Windows: bediz, Error",
       "extractionState": "manual",
       "localizations": {
         "tr": {
@@ -63527,7 +63587,7 @@
       }
     },
     "The server didn't answer in time.": {
-      "comment": "Windows: beta, Error",
+      "comment": "Windows: bediz, Error",
       "extractionState": "manual",
       "localizations": {
         "tr": {
@@ -63859,7 +63919,7 @@
       }
     },
     "Theme": {
-      "comment": "Windows: beta, Settings → Appearance, the theme picker",
+      "comment": "Windows: bediz, Settings → Appearance, the theme picker",
       "extractionState": "manual",
       "localizations": {
         "tr": {
@@ -63870,14 +63930,14 @@
         }
       }
     },
-    "Themes and accent colors come from Gamma Player. The classic look brings back the original glass and green.": {
-      "comment": "Windows: beta, Settings → Appearance note",
+    "Themes and accent colors are shared with the tamga family (kamug, yazıt, erk). The classic look brings back the original glass and green.": {
+      "comment": "Windows: bediz, Settings → Appearance note",
       "extractionState": "manual",
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Temalar ve vurgu renkleri Gamma Player'dan geliyor. Klasik görünüm orijinal cam efektini ve yeşili geri getirir."
+            "value": "Temalar ve vurgu renkleri tamga ailesiyle (kamug, yazıt, erk) ortak. Klasik görünüm orijinal cam efektini ve yeşili geri getirir."
           }
         }
       }
@@ -64414,14 +64474,14 @@
         }
       }
     },
-    "This is how beta tells you a print finished, failed or needs you.": {
-      "comment": "Windows: beta, Test message body",
+    "This is how bediz tells you a print finished, failed or needs you.": {
+      "comment": "Windows: bediz, Test message body",
       "extractionState": "manual",
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "beta bir baskı bittiğinde, başarısız olduğunda ya da sana ihtiyaç duyduğunda böyle haber verir."
+            "value": "bediz bir baskı bittiğinde, başarısız olduğunda ya da sana ihtiyaç duyduğunda böyle haber verir."
           }
         }
       }
@@ -66763,14 +66823,14 @@
         }
       }
     },
-    "Update checks read the latest beta release on GitHub and send no printer data. Updates install only when they carry beta's signature. Manage automatic updates in Settings → Updates.": {
-      "comment": "Windows: beta, About page, privacy",
+    "Update checks read the latest bediz release on GitHub and send no printer data. Updates install only when they carry bediz's signature. Manage automatic updates in Settings → Updates.": {
+      "comment": "Windows: bediz, About page, privacy",
       "extractionState": "manual",
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Güncelleme denetimi GitHub'daki en son beta sürümünü okur ve yazıcı verisi göndermez. Güncellemeler yalnızca beta imzasını taşıdıklarında kurulur. Otomatik güncellemeleri Ayarlar → Güncellemeler'den yönetebilirsin."
+            "value": "Güncelleme denetimi GitHub'daki en son bediz sürümünü okur ve yazıcı verisi göndermez. Güncellemeler yalnızca bediz imzasını taşıdıklarında kurulur. Otomatik güncellemeleri Ayarlar → Güncellemeler'den yönetebilirsin."
           }
         }
       }
@@ -68916,7 +68976,7 @@
       }
     },
     "Webhook URL": {
-      "comment": "Windows: beta, Discord webhook address",
+      "comment": "Windows: bediz, Discord webhook address",
       "extractionState": "manual",
       "localizations": {
         "tr": {

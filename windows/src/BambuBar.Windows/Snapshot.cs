@@ -43,11 +43,12 @@ public static class Snapshot
     public static int Run(string folder)
     {
         Directory.CreateDirectory(folder);
-        // beta: the default theme, or the one BETAMONITOR_THEME / BETAMONITOR_ACCENT name (to check a variant).
+        // bediz: the default theme, or the one BEDIZ_THEME / BEDIZ_ACCENT name (to check a variant).
         var theme = new AppSettings(null);
-        if (Environment.GetEnvironmentVariable("BETAMONITOR_THEME") is { Length: > 0 } variant) theme.Set(GammaTheme.ThemeKey, variant);
-        if (Environment.GetEnvironmentVariable("BETAMONITOR_ACCENT") is { Length: > 0 } accent) theme.Set(GammaTheme.AccentKey, accent);
-        GammaTheme.Load(theme);
+        if (Environment.GetEnvironmentVariable("BEDIZ_THEME") is { Length: > 0 } variant) theme.Set(TamgaTheme.ThemeKey, variant);
+        if (Environment.GetEnvironmentVariable("BEDIZ_ACCENT") is { Length: > 0 } accent) theme.Set(TamgaTheme.AccentKey, accent);
+        theme.Set(TamgaTheme.LookKey, TamgaTheme.FluentLook);
+        TamgaTheme.Load(theme);
         Save(TraySheet(), Path.Combine(folder, "tray-glyphs.png"));
         var errors = RenderPanels(folder);
         errors.AddRange(RenderTrayMenus(folder));
@@ -64,6 +65,7 @@ public static class Snapshot
         }
         Report(Path.Combine(folder, "camera-errors.txt"), cameraErrors);
         var windowErrors = RenderWindows(folder);
+        windowErrors.AddRange(RenderConsole(folder));
         try
         {
             Save(WidgetSheet(), Path.Combine(folder, "widgets-cards.png"));
@@ -158,6 +160,67 @@ public static class Snapshot
         return errors;
     }
 
+    /// <summary>bediz's developer console open over the Printer page, after a few commands (console-light / -dark.png).</summary>
+    private static List<string> RenderConsole(string folder)
+    {
+        var errors = new List<string>();
+        foreach (var variant in new[] { ThemeVariant.Light, ThemeVariant.Dark })
+        {
+            var name = $"console-{(variant == ThemeVariant.Dark ? "dark" : "light")}.png";
+            try
+            {
+                var settings = new AppSettings(null);
+                using var store = new PrinterStore(new PrinterStore.Services
+                {
+                    Settings = settings, History = new HistoryStore(null), Secrets = new MemorySecretStore(), Arguments = ["--demo", "printing", "--fleet"],
+                });
+                store.Start();
+                Pump(TimeSpan.FromSeconds(2), () => store.Sessions.All(s => s.Status is not null));
+                var view = new WindowView(store, settings, new WindowServices { Offscreen = true, Relay = new RelayNotifier(new NullNotifier(), settings, new MemorySecretStore(), new BambuBar.Notifications.SoundEffects()) }, variant, animate: false);
+                try
+                {
+                    view.Show(AppPage.Printer);
+                    var commands = DevTools.BedizCommands.Build(new DevTools.ConsoleServices
+                    {
+                        Store = store, Settings = settings, ShowWindow = _ => null, TogglePanel = () => { },
+                    });
+                    var panel = new DevTools.ConsolePanel(commands, new ConsoleHistory(), _ => { })
+                    {
+                        Margin = new Thickness(0, view.TitleHeight, 0, 0),
+                    };
+                    panel.ApplyTheme(variant == ThemeVariant.Dark);
+                    panel.ShowOpen();
+                    foreach (var line in new[] { "printers", "status", "teleport" }) panel.Execute(line);
+                    var layer = new System.Windows.Controls.Grid();
+                    layer.Children.Add(view);
+                    layer.Children.Add(panel);
+                    Pump(TimeSpan.FromMilliseconds(200), () => false);
+                    view.Refresh();
+                    const double width = 1100, height = 720;
+                    layer.Measure(new Size(width, height));
+                    layer.Arrange(new Rect(0, 0, width, height));
+                    layer.UpdateLayout();
+                    Pump(TimeSpan.FromMilliseconds(100), () => false);
+                    layer.UpdateLayout();
+                    var bitmap = new RenderTargetBitmap((int)width, (int)height, 96, 96, PixelFormats.Pbgra32);
+                    bitmap.Render(layer);
+                    bitmap.Freeze();
+                    Save(bitmap, Path.Combine(folder, name));
+                }
+                finally
+                {
+                    view.Dispose();
+                    store.Stop();
+                }
+            }
+            catch (Exception e)
+            {
+                errors.Add($"{name}: {e}");
+            }
+        }
+        return errors;
+    }
+
     private static BitmapSource RenderWindow(WindowScene scene, ThemeVariant variant)
     {
         var settings = new AppSettings(null);
@@ -184,7 +247,7 @@ public static class Snapshot
             widgets.Add(WidgetHost.Size.Medium, store.Sessions.FirstOrDefault()?.Id, 1500, 16);
             widgets.Add(WidgetHost.Size.Small, null, 1500, 240);
         }
-        var view = new WindowView(store, settings, new WindowServices { Offscreen = true, Widgets = widgets, Relay = new RelayNotifier(new NullNotifier(), settings, new MemorySecretStore(), new BambuBar.Notifications.SoundEffects()) }, variant, animate: false);
+        var view = new WindowView(store, settings, new WindowServices { Offscreen = true, Widgets = widgets, Relay = new RelayNotifier(new NullNotifier(), settings, new MemorySecretStore(), new BambuBar.Notifications.SoundEffects()) }, variant, animate: false) { ShowsCaptionButtons = TamgaTheme.Active };
         try
         {
             if (scene.Candidate is { } serial && SlicerPrinters.FirstOrDefault(p => p.Serial == serial) is { Serial.Length: > 0 } picked)

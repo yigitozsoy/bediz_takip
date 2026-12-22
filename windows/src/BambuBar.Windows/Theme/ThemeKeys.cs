@@ -48,6 +48,13 @@ public static class ThemeKeys
     public const string AccentHover = "Bb.Accent.Hover";
     public const string AccentPressed = "Bb.Accent.Pressed";
 
+    // bediz: the main button (Save, Connect, Resume). kamug's is the text colour's solid, not the accent; the classic
+    // look keeps the accent.
+    public const string PrimaryFill = "Bb.Primary.Fill";
+    public const string PrimaryHover = "Bb.Primary.Hover";
+    public const string PrimaryPressed = "Bb.Primary.Pressed";
+    public const string TextOnPrimary = "Bb.Text.OnPrimary";
+
     // Fonts.
     public const string FontText = "Bb.Font.Text";
     public const string FontDisplay = "Bb.Font.Display";
@@ -83,8 +90,8 @@ public static class Ramp
     public const double Hero = 34;
 }
 
-/// <summary>Sizes, gaps and corner radii (beta's Gamma look rounds cards a little less and menus a little more,
-/// and its filled buttons are capsules: see <see cref="ChromeButton"/>). Windows 11 rounds overlays at 8 and controls at 4; the Mac's larger, softer
+/// <summary>Sizes, gaps and corner radii (bediz's tamga look has kamug's Fluent corners: 8 for cards and menus,
+/// 6 for tiles, 4 for controls, and no capsules or circles). Windows 11 rounds overlays at 8 and controls at 4; the Mac's larger, softer
 /// radii (20 for the job card, 14 for tiles) are scaled toward those so the panel sits with the rest of Windows.</summary>
 public static class Metrics
 {
@@ -98,23 +105,23 @@ public static class Metrics
     public const double ScreenMargin = 12;
 
     /// <summary>The job card (Mac 20).</summary>
-    public static CornerRadius Hero => new(GammaTheme.Active ? 16 : 20);
+    public static CornerRadius Hero => new(TamgaTheme.Active ? 8 : 20);
     /// <summary>Cards: connection, setup, filament (Mac 18–20).</summary>
-    public static CornerRadius Card => new(GammaTheme.Active ? 14 : 18);
+    public static CornerRadius Card => new(TamgaTheme.Active ? 8 : 18);
     /// <summary>Tiles, issue, toast, update row, list rows (Mac 12–14).</summary>
-    public static CornerRadius Tile => new(GammaTheme.Active ? 12 : 14);
+    public static CornerRadius Tile => new(TamgaTheme.Active ? 6 : 14);
     /// <summary>Buttons in the window's forms (between Fluent's 4 and the Mac's 11).</summary>
-    public static readonly CornerRadius Control = new(8);
+    public static CornerRadius Control => new(TamgaTheme.Active ? 4 : 8);
     /// <summary>The panel's print controls and its prominent buttons (Mac ControlButtonStyle, 11).</summary>
-    public static readonly CornerRadius Button = new(11);
+    public static CornerRadius Button => new(TamgaTheme.Active ? 4 : 11);
     /// <summary>Menus and tooltips (Fluent OverlayCornerRadius).</summary>
-    public static CornerRadius Overlay => new(GammaTheme.Active ? 12 : 8);
+    public static CornerRadius Overlay => new(8);
     /// <summary>State pills, chips, the light switch: capsules, as on the Mac (StatePill, LightToggle). A starting radius;
     /// <see cref="Ui.Capsule{T}"/> keeps it at half the height (a radius larger than that draws elliptical corners in
     /// WPF, not a capsule).</summary>
-    public static readonly CornerRadius Pill = new(12);
+    public static CornerRadius Pill => new(TamgaTheme.Active ? 4 : 12);
     /// <summary>Round icon buttons.</summary>
-    public static readonly CornerRadius Round = new(999);
+    public static CornerRadius Round => new(TamgaTheme.Active ? 4 : 999);
 
     /// <summary>Header icon buttons: circles (Mac HeaderIconStyle 28).</summary>
     public const double HeaderButton = 28;

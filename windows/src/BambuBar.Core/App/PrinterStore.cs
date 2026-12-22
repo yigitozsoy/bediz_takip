@@ -26,6 +26,8 @@ public sealed class PrinterStore : Observable, IDisposable
         public IReadOnlyList<string> Arguments { get; init; } = [];
         /// <summary>Extra UDP ports to listen on for announcements (the mock fleet's).</summary>
         public IReadOnlyList<int>? DiscoveryPorts { get; init; }
+        /// <summary>Where discovery listens: null for every network (the apps); tests pass loopback.</summary>
+        public System.Net.IPAddress? DiscoveryAddress { get; init; }
         /// <summary>How the camera feeds connect and decode; null for the real ones.</summary>
         public CameraServices? Camera { get; init; }
         /// <summary>Opens the discovery sockets on a worker (the apps: 200–400 ms of the launch on a slow machine); what
@@ -58,7 +60,7 @@ public sealed class PrinterStore : Observable, IDisposable
     {
         _services = services;
         _context = SynchronizationContext.Current ?? throw new InvalidOperationException("PrinterStore needs a SynchronizationContext (the UI thread, or a SerialContext).");
-        _discovery = new Discovery(services.DiscoveryPorts ?? Discovery.MockPorts(services.Arguments));
+        _discovery = new Discovery(services.DiscoveryPorts ?? Discovery.MockPorts(services.Arguments), services.DiscoveryAddress);
         _insecureTls = services.Arguments.Contains("--insecure-tls");
         Sessions = new ReadOnlyObservableCollection<PrinterSession>(_sessions);
         var s = services.Settings;

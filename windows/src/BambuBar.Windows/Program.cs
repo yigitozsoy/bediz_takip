@@ -10,6 +10,12 @@ public static partial class Program
     {
         // Command-line runs from a terminal: print there and exit without starting WPF. "keychain" as the code means
         // the one saved in Credential Manager, as on the Mac.
+        // bediz: `bediz.exe cli <command>` runs a developer console command in the running copy and prints its answer.
+        if (args.Length > 0 && args[0] is "cli" or "--cli")
+        {
+            AttachConsole(AttachParentProcess);
+            return Cli(args[1..]);
+        }
         if (CameraProbe.Parse(args, SavedCode) is { } camera)
         {
             AttachConsole(AttachParentProcess);
@@ -30,6 +36,26 @@ public static partial class Program
         var app = new App();
         app.InitializeComponent();
         return app.Run();
+    }
+
+    /// <summary>The answer's text on stdout (stderr for a failure); the exit code is the command's, 3 when bediz isn't running.</summary>
+    private static int Cli(string[] argv)
+    {
+        try { Console.OutputEncoding = System.Text.Encoding.UTF8; }
+        catch (System.IO.IOException) { /* No console to set: the text still goes to a redirected stdout. */ }
+        if (argv.Length == 0) argv = ["help"];
+        if (ConsolePipe.Send(Platform.SingleInstance.CliPipe, argv) is not { } result)
+        {
+            if (argv[0] == "version")
+            {
+                Console.Out.WriteLine($"{Core.Brand.Name} {Core.AppVersion.Marketing}");
+                return 0;
+            }
+            Console.Error.WriteLine($"{Core.Brand.Name} is not running: start it first (commands go to the running copy).");
+            return 3;
+        }
+        if (result.Text.Length > 0) (result.Code == 0 ? Console.Out : Console.Error).WriteLine(result.Text);
+        return result.Code;
     }
 
     private static string? SavedCode(string serial) => new Platform.CredentialStore().AccessCode(serial.ToUpperInvariant());

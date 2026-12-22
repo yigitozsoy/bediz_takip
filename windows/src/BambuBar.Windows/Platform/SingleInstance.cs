@@ -13,6 +13,10 @@ public sealed class SingleInstance : IDisposable
 {
     private static string Name => $"{Brand.Folder}-{Environment.UserName}-{Environment.UserDomainName}";
 
+    /// <summary>bediz's developer console: `bediz.exe cli …` talks to the running copy on this pipe;
+    /// BEDIZ_CLI_PIPE names another (a test run beside the real app, which then serves it even as a demo).</summary>
+    public static string CliPipe => Environment.GetEnvironmentVariable("BEDIZ_CLI_PIPE") is { Length: > 0 } test ? test : Name + "-cli";
+
     private readonly Mutex _mutex;
     private readonly CancellationTokenSource _stop = new();
 

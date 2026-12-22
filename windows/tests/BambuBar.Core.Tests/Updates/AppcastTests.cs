@@ -81,7 +81,7 @@ public class AppcastTests
     public void BrokenWindowsItemsAndFeedsAreErrors()
     {
         Assert.Equal(UpdateFailure.InvalidVersion, Assert.Throws<UpdateException>(
-            () => Feed(Item("3.0", "windows-x64")).Latest(UpdatePlatform.WindowsX64, Windows11)).Failure);
+            () => Feed(Item("3", "windows-x64")).Latest(UpdatePlatform.WindowsX64, Windows11)).Failure);
         Assert.Equal(UpdateFailure.InvalidFeed, Assert.Throws<UpdateException>(
             () => Feed(Item("3.0.0", "windows-x64", length: "")).Latest(UpdatePlatform.WindowsX64, Windows11)).Failure);
         Assert.Equal(UpdateFailure.InvalidFeed, Assert.Throws<UpdateException>(
@@ -101,8 +101,12 @@ public class AppcastTests
         Assert.True(ReleaseVersion.TryParse("1.10.0", out var ten));
         Assert.True(ReleaseVersion.TryParse("1.9.0", out var nine));
         Assert.True(ten > nine);
-        Assert.Equal("1.10.0", ten.ToString());
-        foreach (var bad in new[] { "", "1.2", "1.2.3.4", "v1.2.3", "1..3", "1.2.-3", "1.99999999999.0", " 1.2.3", "１.2.3" })
+        Assert.Equal("1.10", ten.ToString());
+        Assert.True(ReleaseVersion.TryParse("2.1", out var two));
+        Assert.True(ReleaseVersion.TryParse("2.1.0", out var twoZero));
+        Assert.Equal(two, twoZero);
+        Assert.Equal("2.1.3", new ReleaseVersion(2, 1, 3).ToString());
+        foreach (var bad in new[] { "", "1", "1.2.3.4", "v1.2.3", "1..3", "1.2.-3", "1.99999999999.0", " 1.2.3", "１.2.3" })
         {
             Assert.False(ReleaseVersion.TryParse(bad, out _), bad);
         }

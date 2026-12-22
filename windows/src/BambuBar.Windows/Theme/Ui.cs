@@ -118,10 +118,10 @@ public static class Ui
 
     public static void SetPill(Border pill, Ellipse dot, TextBlock label, Color color, string text, bool dark)
     {
-        // beta: under the Gamma theme a YouTube-style chip: a flat neutral fill, the state only in the dot.
-        if (GammaTheme.Active)
+        // bediz: under the tamga theme a YouTube-style chip: a flat neutral fill, the state only in the dot.
+        if (TamgaTheme.Active)
         {
-            var g = GammaTheme.For(dark);
+            var g = TamgaTheme.For(dark);
             pill.Background = Palette.Brush(SpoolArt.Mix(g.Card, g.Text, dark ? 0.08 : 0.11));
             pill.BorderBrush = null;
             pill.BorderThickness = new Thickness(0);
@@ -191,6 +191,8 @@ public static class Ui
     /// (WPF draws a radius larger than the side as an ellipse, so a fixed 999 doesn't make a capsule).</summary>
     public static T Capsule<T>(T element) where T : FrameworkElement
     {
+        // bediz: kamug's chips have Fluent's small corners (Metrics.Pill), not round ends.
+        if (TamgaTheme.Active) return element;
         element.SizeChanged += (_, e) =>
         {
             var radius = new CornerRadius(e.NewSize.Height / 2);

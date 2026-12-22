@@ -178,7 +178,7 @@ public sealed class PanelView : Border, IDisposable
     /// <summary>Follows a change of the Windows theme: rebuilds everything with the new dictionary.</summary>
     public void ApplyTheme(ThemeVariant variant)
     {
-        if (variant == Variant && _themeStamp == GammaTheme.Stamp) return;
+        if (variant == Variant && _themeStamp == TamgaTheme.Stamp) return;
         Variant = variant;
         Build();
         if (_live) Refresh();
@@ -189,7 +189,7 @@ public sealed class PanelView : Border, IDisposable
         // A rebuild (theme change) retires the old sections' timers.
         if (_header is not null) _header.Dispose();
         if (_issue is not null) _issue.Dispose();
-        _themeStamp = GammaTheme.Stamp;
+        _themeStamp = TamgaTheme.Stamp;
         Theme = ThemeResources.Create(Variant);
         Resources.MergedDictionaries.Clear();
         Resources.MergedDictionaries.Add(Theme);

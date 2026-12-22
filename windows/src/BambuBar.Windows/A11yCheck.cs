@@ -56,7 +56,7 @@ public static class A11yCheck
     public static int Run(string folder)
     {
         Directory.CreateDirectory(folder);
-        GammaTheme.Load(new AppSettings(null));
+        TamgaTheme.Load(new AppSettings(null));
         Strings.Load().Use("en");
         var check = new Checker(folder);
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };

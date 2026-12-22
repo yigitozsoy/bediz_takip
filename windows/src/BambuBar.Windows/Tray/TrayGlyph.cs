@@ -46,7 +46,7 @@ public static class TrayGlyph
         {
             dc.PushTransform(new ScaleTransform(pixels / 18.0, pixels / 18.0));
             if (look.Percent is { } percent) DrawPercent(dc, percent, step / 20.0, ink, lightTaskbar);
-            else if (Theme.GammaTheme.Active) DrawMark(dc, look.State, step / 20.0, look.Alert, look.Offline, ink, lightTaskbar);
+            else if (Theme.TamgaTheme.Active) DrawMark(dc, look.State, step / 20.0, look.Alert, look.Offline, ink, lightTaskbar);
             else Draw(dc, look.State, step / 20.0, look.Alert, look.Offline, ink);
             dc.Pop();
         }
@@ -115,7 +115,7 @@ public static class TrayGlyph
         }
     }
 
-    /// <summary>beta: the app's mark, a Georgia "Β", inside a ring that tells the state: faint while idle, filling in
+    /// <summary>bediz: the app's mark, the Göktürk "b" (<see cref="Theme.BedizMark"/>), inside a ring that tells the state: faint while idle, filling in
     /// Bambu green with the print, amber while paused, full green when finished, red when failed; dashed and faded
     /// offline; with the alert badge cut into its corner.</summary>
     private static void DrawMark(DrawingContext dc, JobState? state, double fill, bool alert, bool offline, Brush ink, bool lightTaskbar)
@@ -159,13 +159,13 @@ public static class TrayGlyph
             }
         }
         // The letter, centred on its ink.
-        var text = new FormattedText("\u0392", CultureInfo.InvariantCulture, FlowDirection.LeftToRight, new Typeface("Georgia"), 11, ink, 1.0);
-        var letter = text.BuildGeometry(new Point(0, 0));
+        var letter = Theme.BedizMark.Letter(9.6, stroke: 0.17);
         var b = letter.Bounds;
-        letter.Transform = new TranslateTransform(c.X - b.X - b.Width / 2, c.Y - b.Y - b.Height / 2);
+        dc.PushTransform(new TranslateTransform(c.X - b.Width / 2, c.Y - b.Height / 2));
         if (offline) dc.PushOpacity(0.5);
         dc.DrawGeometry(ink, null, letter);
         if (offline) dc.Pop();
+        dc.Pop();
         if (cutBadge)
         {
             dc.Pop();

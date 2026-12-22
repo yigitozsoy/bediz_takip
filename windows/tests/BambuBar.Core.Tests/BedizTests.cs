@@ -5,8 +5,8 @@ using BambuBar.Core.Model;
 
 namespace BambuBar.Core.Tests;
 
-/// <summary>beta's additions: the Discord/Telegram relay, the chimes and the history totals.</summary>
-public class BetaMonitorTests
+/// <summary>bediz's additions: the Discord/Telegram relay, the chimes and the history totals.</summary>
+public class BedizTests
 {
     private const string Webhook = "https://discord.com/api/webhooks/123456789/abcdefghijklmnop";
     private const string Token = "123456789:AAHdqTcvCH1vGWJxfSeofSAs0K5PALDsawABC";
@@ -181,15 +181,53 @@ public class BetaMonitorTests
     }
 
     [Fact]
-    public void BetaMonitorKeepsMoreHistory()
+    public void BedizKeepsMoreHistory()
     {
         var path = Path.Combine(Path.GetTempPath(), $"pp-history-{Guid.NewGuid():N}.json");
         try
         {
-            var store = new HistoryStore(path, HistoryStore.BetaMonitorLimit);
+            var store = new HistoryStore(path, HistoryStore.BedizLimit);
             store.Save(Enumerable.Range(0, 40).Select(i => new JobRecord { Name = $"J{i}", StartedAt = DateTimeOffset.Now, Outcome = JobOutcome.Finished, PrinterSerial = "A" }));
             Assert.Equal(40, store.Load().Count);
         }
         finally { File.Delete(path); }
+    }
+
+    [Fact]
+    public void NameTakesTurkishEndings()
+    {
+        Assert.Equal("bediz'i aç", Brand.Apply("Bambu Bar'ı aç"));
+        Assert.Equal("bediz'in ayarları", Brand.Apply("Bambu Bar'ın ayarları"));
+        Assert.Equal("bediz'de, bediz'den, bediz'e", Brand.Apply("Bambu Bar'da, Bambu Bar'dan, Bambu Bar'a"));
+        Assert.Equal("Open bediz", Brand.Apply("Open Bambu Bar"));
+    }
+
+    [Fact]
+    public void BetasFolderMovesOnceAndIsNeverOverwritten()
+    {
+        var root = Directory.CreateTempSubdirectory("bediz-migrate-").FullName;
+        try
+        {
+            var legacy = Path.Combine(root, Brand.LegacyFolder);
+            var current = Path.Combine(root, Brand.Folder);
+            // Nothing to move: the new folder is used.
+            Assert.False(Brand.MigrateFolder(root));
+            Assert.Equal(current, Brand.DataFolder(root));
+            // beta's folder: moved with its files, then used.
+            Directory.CreateDirectory(legacy);
+            File.WriteAllText(Path.Combine(legacy, "settings.json"), "{\"a\":1}");
+            Assert.Equal(legacy, Brand.DataFolder(root));
+            Assert.True(Brand.MigrateFolder(root));
+            Assert.False(Directory.Exists(legacy));
+            Assert.Equal("{\"a\":1}", File.ReadAllText(Path.Combine(current, "settings.json")));
+            Assert.Equal(current, Brand.DataFolder(root));
+            // Both exist (an old copy wrote again): nothing moves, nothing is lost.
+            Directory.CreateDirectory(legacy);
+            File.WriteAllText(Path.Combine(legacy, "settings.json"), "{\"a\":2}");
+            Assert.False(Brand.MigrateFolder(root));
+            Assert.Equal("{\"a\":2}", File.ReadAllText(Path.Combine(legacy, "settings.json")));
+            Assert.Equal("{\"a\":1}", File.ReadAllText(Path.Combine(current, "settings.json")));
+        }
+        finally { Directory.Delete(root, recursive: true); }
     }
 }

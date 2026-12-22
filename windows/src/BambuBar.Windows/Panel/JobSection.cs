@@ -120,9 +120,9 @@ internal sealed class JobSection : PanelSection
 
     private void FillLight(bool on)
     {
-        if (GammaTheme.Active)
+        if (TamgaTheme.Active)
         {
-            FillGammaLight(on);
+            FillTamgaLight(on);
             return;
         }
         FrameworkElement icon = Icons.Draw(on ? Icons.Vector.BulbLit : Icons.Vector.Bulb, 13, on ? Palette.Brush(Palette.Lamp) : Ctx.Brush(ThemeKeys.TextSecondary));
@@ -144,11 +144,11 @@ internal sealed class JobSection : PanelSection
         Ui.Tip(_light, on ? Loc.T("Turn the chamber light off") : Loc.T("Turn the chamber light on"));
     }
 
-    /// <summary>beta: the switch as a YouTube chip: flat grey when off, the text colour's solid fill when on (no
+    /// <summary>bediz: the switch as a YouTube chip: flat grey when off, the text colour's solid fill when on (no
     /// yellow, no glow).</summary>
-    private void FillGammaLight(bool on)
+    private void FillTamgaLight(bool on)
     {
-        var g = GammaTheme.For(Ctx.Dark);
+        var g = TamgaTheme.For(Ctx.Dark);
         Brush Solid(Color color) => Palette.Brush(color);
         _light.CheckedLook = new ButtonLook(null, null, null)
         {
@@ -213,8 +213,8 @@ internal sealed class JobSection : PanelSection
     {
         if (_glow == color && _stage.Fill is not null) return;
         _glow = color;
-        // beta: the Gamma theme is flat; the badge needs no halo.
-        if (GammaTheme.Active)
+        // bediz: the tamga theme is flat; the badge needs no halo.
+        if (TamgaTheme.Active)
         {
             _stage.Fill = Brushes.Transparent;
             return;
@@ -259,8 +259,8 @@ internal sealed class JobSection : PanelSection
         if (s.State == JobState.Paused) return Palette.Paused;
         if (s.State == JobState.Failed) return s.Canceled ? Palette.Idle : Palette.Failed;
         if (s.State == JobState.Finished) return Palette.Finished;
-        // beta: under the Gamma theme the bar keeps the accent, not the filament's colour.
-        if (!GammaTheme.Active && s.ActiveSpool is { } spool && Palette.FromBambu(spool.Color) is { } color)
+        // bediz: under the tamga theme the bar keeps the accent, not the filament's colour.
+        if (!TamgaTheme.Active && s.ActiveSpool is { } spool && Palette.FromBambu(spool.Color) is { } color)
         {
             var l = Palette.Luminance(spool.Color);
             if (l is <= 0.88 and >= 0.12) return Color.FromRgb(color.R, color.G, color.B);

@@ -12,15 +12,15 @@ namespace BambuBar.Theme;
 /// </summary>
 public static class Palette
 {
-    /// <summary>The accent: the one picked in Settings (beta's Gamma theme), or Bambu Bar's green in the classic
+    /// <summary>The accent: the one picked in Settings (bediz's tamga theme), or Bambu Bar's green in the classic
     /// look (0.13, 0.80, 0.42).</summary>
-    public static Color Accent => GammaTheme.Accent;
+    public static Color Accent => TamgaTheme.Accent;
     /// <summary>Prominent buttons: the accent, deeper (Bambu Bar's (0.00, 0.60, 0.29) in the classic look).</summary>
-    public static Color AccentDeep => GammaTheme.Active ? GammaTheme.AccentDeep : Color.FromRgb(0x00, 0x99, 0x4A);
-    // beta: under the Gamma theme the state colours stay calm, as Gamma has one accent and greys: printing, preparing
+    public static Color AccentDeep => TamgaTheme.Active ? TamgaTheme.AccentDeep : Color.FromRgb(0x00, 0x99, 0x4A);
+    // bediz: under the tamga theme the state colours stay calm, as tamga has one accent and greys: printing, preparing
     // and finished take the accent, a pause and an error a muted amber and red, the temperatures grey. The classic
     // look keeps Bambu Bar's bright ones.
-    private static bool Calm => GammaTheme.Active;
+    private static bool Calm => TamgaTheme.Active;
     public static Color Preparing => Calm ? Accent : Color.FromRgb(0x5C, 0xA8, 0xFF);
     public static Color Paused => Calm ? Color.FromRgb(0xD8, 0xA6, 0x57) : Color.FromRgb(0xFF, 0xB8, 0x3D);
     public static Color Failed => Calm ? Color.FromRgb(0xE0, 0x6B, 0x6B) : Color.FromRgb(0xFF, 0x5C, 0x5C);
@@ -32,7 +32,7 @@ public static class Palette
     public static Color Chamber => Calm ? Neutral : Color.FromRgb(0x8C, 0xB3, 0xFF);
     /// <summary>SwiftUI's yellow, for the chamber light when it's on.</summary>
     public static Color Lamp => Calm ? Color.FromRgb(0xE8, 0xC4, 0x68) : Color.FromRgb(0xFF, 0xCC, 0x00);
-    /// <summary>A grey that reads on Gamma's light and dark variants alike.</summary>
+    /// <summary>A grey that reads on tamga's light and dark variants alike.</summary>
     private static readonly Color Neutral = Color.FromRgb(0x9A, 0x9A, 0x9A);
 
     public static Color For(JobState state) => state switch

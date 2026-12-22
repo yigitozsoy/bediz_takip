@@ -53,6 +53,6 @@ public class GitHubReleaseTests
         Assert.Throws<JsonException>(() => GitHubRelease.FromJson(Encoding.UTF8.GetBytes("""{"tag_name":"v1.6.0","draft":"no","prerelease":false,"assets":[]}""")));
         var e = Assert.Throws<GitHubReleaseException>(() => Release("v1.99999999999.0").NewerVersion("1.5.0"));
         Assert.Equal(GitHubReleaseFailure.InvalidVersion, e.Failure);
-        Assert.Throws<GitHubReleaseException>(() => Release("v1.6.0").NewerVersion("1.5"));
+        Assert.Throws<GitHubReleaseException>(() => Release("v1.6.0").NewerVersion("1"));
     }
 }

@@ -71,7 +71,7 @@ public sealed record WidgetState
     /// <summary>False when Windows' animation effects are off: skins skip every tween.</summary>
     public bool Motion { get; init; } = true;
     public StringsView Strings { get; init; } = new();
-    /// <summary>beta: the app's theme for the card (accent, card, text), so the widgets match it; null keeps the
+    /// <summary>bediz: the app's theme for the card (accent, card, text), so the widgets match it; null keeps the
     /// skin's own look.</summary>
     public StyleView? Style { get; init; } = WidgetStyle.Current;
 
@@ -120,13 +120,13 @@ public sealed record WidgetState
     };
 }
 
-/// <summary>beta: the widgets' look, set by the app from its theme (Gamma variant and accent).</summary>
+/// <summary>bediz: the widgets' look, set by the app from its theme (tamga variant and accent).</summary>
 public static class WidgetStyle
 {
     public static WidgetState.StyleView? Current { get; set; }
 }
 
-/// <summary>The Mac's widget palette (Palette in Formatting.swift) as hex; the accent follows beta's theme.</summary>
+/// <summary>The Mac's widget palette (Palette in Formatting.swift) as hex; the accent follows bediz's theme.</summary>
 public static class WidgetPalette
 {
     public static string Accent => WidgetStyle.Current is { } style ? "#" + style.Accent : "#21CC6B";
@@ -357,7 +357,7 @@ public sealed class WidgetStateWriter(string folder, Func<bool>? motion = null) 
     {
         if (status?.State == JobState.Paused) return WidgetPalette.Paused;
         if (status?.State == JobState.Failed) return status.Canceled ? WidgetPalette.Secondary : WidgetPalette.Failed;
-        // beta: with the app's theme the bar keeps its accent, not the filament's colour.
+        // bediz: with the app's theme the bar keeps its accent, not the filament's colour.
         if (WidgetStyle.Current is null && status?.ActiveSpool is { } spool && PrinterArt.Color(spool.Color) is { } c)
         {
             var l = 0.299 * c.R + 0.587 * c.G + 0.114 * c.B;

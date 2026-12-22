@@ -2,7 +2,7 @@ using BambuBar.Core.Updates;
 
 namespace BambuBar.Core.Tests.Updates;
 
-/// <summary>beta's own Ed25519 against RFC 8032 §7.1's test vectors, and its rejections.</summary>
+/// <summary>bediz's own Ed25519 against RFC 8032 §7.1's test vectors, and its rejections.</summary>
 public class Ed25519Tests
 {
     public static TheoryData<string, string, string, string> Vectors => new()

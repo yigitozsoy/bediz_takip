@@ -5,22 +5,27 @@ using BambuBar.Core.App;
 namespace BambuBar.Theme;
 
 /// <summary>
-/// beta's look, taken from Gamma Player (gammaplayer/theme.py): AMOLED black and nine other variants, flat
-/// surfaces instead of glass, and an accent the person picks (a named one or their own #RRGGBB). "classic" keeps Bambu
-/// Bar's Fluent glass and Mica; "system" follows Windows' light/dark with the AMOLED and White variants.
+/// bediz's look, taken from kamug (kamug/theme.py): its Windows 11 (Fluent) style on the Mica dark variant, eleven
+/// other variants, flat surfaces instead of glass, and an accent the person picks (a named one or their own #RRGGBB). "classic" keeps Bambu
+/// Bar's Fluent glass and Mica; "system" follows Windows' light/dark with the two Mica variants.
 /// <para>Read once at startup (<see cref="Load"/>); <see cref="SetVariant"/> and <see cref="SetAccent"/> save and
 /// restyle the open panel and window through <see cref="AppTheme.Changed"/>.</para>
 /// </summary>
-public static class GammaTheme
+public static class TamgaTheme
 {
     public const string ThemeKey = "betaMonitorTheme";
     public const string AccentKey = "betaMonitorAccent";
-    public const string DefaultVariant = "bambu";
+    /// <summary>Set once the saved theme was moved to kamug's Fluent look (<see cref="Load"/>).</summary>
+    public const string LookKey = "bedizLook";
+    public const string FluentLook = "fluent";
+    public const string DefaultVariant = MicaDark;
+    public const string MicaDark = "mica";
+    public const string MicaLight = "mica_light";
     public const string DefaultAccent = "bambu";
     public const string System = "system";
     public const string Classic = "classic";
 
-    /// <summary>Gamma's roles. Text, surfaces and overlays; the accent is separate.</summary>
+    /// <summary>tamga's roles. Text, surfaces and overlays; the accent is separate.</summary>
     public sealed record Palette(
         Color Bg, Color Bg2, Color Surface, Color SurfaceHover, Color Card, Color Text, Color Text2, Color Text3,
         Color Divider, Color Hover, Color Pressed, Color Selected, Color InputBg, Color InputBorder, Color ButtonBg,
@@ -51,11 +56,23 @@ public static class GammaTheme
         Pressed: Black(0.10), Selected: Black(0.07), InputBg: Hex("#ffffff"), InputBorder: Hex("#d3d3d3"),
         ButtonBg: Hex("#0f0f0f"), ButtonFg: Hex("#ffffff"), Scroll: Black(0.25));
 
-    /// <summary>Gamma's VARIANTS, in its order.</summary>
+    /// <summary>tamga's VARIANTS, in its order.</summary>
     public static IReadOnlyList<Variant> Variants { get; } =
     [
-        // beta's default: the silver of Bambu Lab's printers (the H2D's shell, #9e9e9e, and its lit edge, #d2d2ce),
-        // in Gamma's shapes.
+        // The family's default: Windows 11's Mica as a flat colour, as kamug draws it.
+        new(MicaDark, "Mica koyu", "Mica dark", true, DarkBase with
+        {
+            Bg = Hex("#202020"), Bg2 = Hex("#202020"), Surface = Hex("#2b2b2b"), SurfaceHover = Hex("#363636"), Card = Hex("#2b2b2b"),
+            Text = Hex("#f3f3f3"), Text2 = Hex("#a8a8a8"), Text3 = Hex("#7c7c7c"), Divider = White(0.07), Hover = White(0.06),
+            Pressed = White(0.04), Selected = White(0.09), InputBg = Hex("#1d1d1d"), InputBorder = Hex("#3a3a3a"),
+        }),
+        new(MicaLight, "Mica açık", "Mica light", false, LightBase with
+        {
+            Bg = Hex("#f3f3f3"), Bg2 = Hex("#f3f3f3"), Surface = Hex("#fbfbfb"), SurfaceHover = Hex("#eaeaea"), Card = Hex("#fbfbfb"),
+            Text = Hex("#1b1b1b"), Text2 = Hex("#5d5d5d"), Text3 = Hex("#8a8a8a"), Divider = Black(0.07), Hover = Black(0.045),
+            Pressed = Black(0.025), Selected = Black(0.06), InputBg = Hex("#ffffff"), InputBorder = Hex("#e1e1e1"),
+        }),
+        // The silver of Bambu Lab's printers (the H2D's shell, #9e9e9e, and its lit edge, #d2d2ce).
         new("bambu", "Bambu grisi", "Bambu gray", false, LightBase with
         {
             Bg = Hex("#9e9e9e"), Bg2 = Hex("#a6a6a6"), Surface = Hex("#c4c4c0"), SurfaceHover = Hex("#b8b8b4"), Card = Hex("#d2d2ce"),
@@ -99,7 +116,7 @@ public static class GammaTheme
         }),
     ];
 
-    /// <summary>Gamma's ACCENTS, after Bambu Lab's green (beta's default: Gamma's "gray" reads as idle here).</summary>
+    /// <summary>tamga's ACCENTS, after Bambu Lab's green (bediz's default: tamga's "gray" reads as idle here).</summary>
     public static IReadOnlyList<(string Id, string Turkish, string English, Color Color)> Accents { get; } =
     [
         ("bambu", "Bambu yeşili", "Bambu green", Hex("#00ae42")),
@@ -127,7 +144,7 @@ public static class GammaTheme
     /// <summary>Bumped on every change, so views rebuild even when light/dark stays the same (AMOLED → Midnight).</summary>
     public static int Stamp { get; private set; }
 
-    /// <summary>Gamma's look is on (anything but <see cref="Classic"/>).</summary>
+    /// <summary>tamga's look is on (anything but <see cref="Classic"/>).</summary>
     public static bool Active => VariantId != Classic;
 
     /// <summary>The variant Windows' light/dark doesn't decide: null for <see cref="System"/> and <see cref="Classic"/>.</summary>
@@ -138,7 +155,7 @@ public static class GammaTheme
     /// <summary>The accent's prominent-button shade (Bambu Bar's AccentDeep).</summary>
     public static Color AccentDeep => SpoolArt.Mix(Accent, Colors.Black, 0.25);
 
-    /// <summary>Text on an accent fill: Gamma's near-black on bright accents, white on dark ones.</summary>
+    /// <summary>Text on an accent fill: tamga's near-black on bright accents, white on dark ones.</summary>
     public static Color OnAccent => Luminance(Accent) > 0.55 ? Color.FromRgb(0x0f, 0x0f, 0x0f) : Colors.White;
 
     public static Color? ParseAccent(string? id)
@@ -153,6 +170,7 @@ public static class GammaTheme
     public static void Load(AppSettings settings)
     {
         _settings = settings;
+        MoveToFluent(settings);
         var variant = settings.Get<string>(ThemeKey) ?? DefaultVariant;
         VariantId = variant is System or Classic || Variants.Any(v => v.Id == variant) ? variant : DefaultVariant;
         var accent = settings.Get<string>(AccentKey) ?? DefaultAccent;
@@ -160,6 +178,16 @@ public static class GammaTheme
         // The model badges' letters, drawn here on the UI thread for the widgets' writer to use on its own.
         ModelBadge.Prepare();
         PublishWidgetStyle();
+    }
+
+    /// <summary>Once, when the Fluent look arrives: a theme picked under the old look becomes the Mica one of its kind
+    /// (kamug's _LEGACY). "Same as Windows" and the classic look stay, and so does any later pick.</summary>
+    private static void MoveToFluent(AppSettings settings)
+    {
+        if (settings.Get<string>(LookKey) == FluentLook) return;
+        if (Variants.FirstOrDefault(v => v.Id == settings.Get<string>(ThemeKey)) is { } old)
+            settings.Set(ThemeKey, old.Dark ? MicaDark : MicaLight);
+        settings.Set(LookKey, FluentLook);
     }
 
     /// <summary>The desktop widgets follow the theme: always a dark card (the skins draw light text), from the picked
@@ -210,9 +238,19 @@ public static class GammaTheme
         AppTheme.NotifyChanged();
     }
 
-    /// <summary>The palette for a light or dark build: the fixed variant when it is of that kind, else AMOLED or White.</summary>
+    /// <summary>The palette for a light or dark build: the fixed variant when it is of that kind, else Mica.</summary>
     public static Palette For(bool dark) =>
-        Fixed is { } v && v.Dark == dark ? v.Colors : dark ? DarkBase : LightBase;
+        Fixed is { } v && v.Dark == dark ? v.Colors : Variants.First(x => x.Id == (dark ? MicaDark : MicaLight)).Colors;
+
+    /// <summary>Panels and cards beside the page (kamug's side_bg / EditCard): the background, a shade lighter.</summary>
+    public static Color Side(bool dark) => SpoolArt.Mix(For(dark).Bg, Colors.White, dark ? 0.03 : 0.6);
+
+    /// <summary>The accent as a fill for switches and selection marks: kamug turns its gray into a near-white on dark and
+    /// a near-black on light, so "on" never looks like "off".</summary>
+    public static Color AccentOn(bool dark) => AccentId == "gray" ? Hex(dark ? "#e8e8e8" : "#3a3a3a") : Accent;
+
+    /// <summary>Text or a knob on <paramref name="fill"/>.</summary>
+    public static Color OnFill(Color fill) => Luminance(fill) > 0.55 ? Color.FromRgb(0x1a, 0x1a, 0x1a) : Colors.White;
 
     public static string Label(Variant v) => Core.Loc.Language == "tr" ? v.Turkish : v.English;
 

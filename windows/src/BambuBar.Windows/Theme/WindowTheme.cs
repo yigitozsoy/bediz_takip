@@ -12,6 +12,8 @@ public static class WindowKeys
     /// <summary>The page area, a layer over the backdrop with a rounded top-left corner (LayerFillColorDefault).</summary>
     public const string LayerFill = "Bb.Layer.Fill";
     public const string LayerStroke = "Bb.Layer.Stroke";
+    /// <summary>bediz: the sidebar's own card (kamug's EditCard); unused by the classic look.</summary>
+    public const string SideFill = "Bb.Side.Fill";
     /// <summary>Navigation items: hover, selected, pressed (Fluent subtle fills).</summary>
     public const string NavHover = "Bb.Nav.Hover";
     public const string NavSelected = "Bb.Nav.Selected";
@@ -32,20 +34,21 @@ public static class WindowTheme
         var d = ThemeResources.Create(variant);
         void Put(string key, Color color) => d[key] = Palette.Brush(color);
         static Color C(uint argb) => Color.FromArgb((byte)(argb >> 24), (byte)(argb >> 16), (byte)(argb >> 8), (byte)argb);
-        if (GammaTheme.Active && variant != ThemeVariant.HighContrast)
+        if (TamgaTheme.Active && variant != ThemeVariant.HighContrast)
         {
-            // beta's Gamma look: one flat background, Gamma's hover/selected overlays and input colours.
+            // bediz's tamga look: one flat background, tamga's hover/selected overlays and input colours.
             var dark = variant == ThemeVariant.Dark;
-            var c = GammaTheme.For(dark);
+            var c = TamgaTheme.For(dark);
             Put(WindowKeys.WindowBackground, c.Bg);
             Put(WindowKeys.LayerFill, c.Bg);
             Put(WindowKeys.LayerStroke, Colors.Transparent);
+            Put(WindowKeys.SideFill, TamgaTheme.Side(dark));
             Put(WindowKeys.NavHover, c.Hover);
             Put(WindowKeys.NavSelected, c.Selected);
             Put(WindowKeys.NavPressed, c.Pressed);
-            Put(WindowKeys.FieldFill, c.InputBg);
+            Put(WindowKeys.FieldFill, Palette.WithAlpha(Colors.White, dark ? 0.055 : 0.72));
             Put(WindowKeys.FieldFocused, c.InputBg);
-            // Switches and radio rings at rest, as Gamma's check boxes: an edge in the secondary text colour (the
+            // Switches and radio rings at rest, as tamga's check boxes: an edge in the secondary text colour (the
             // input border vanished on a card).
             Put(WindowKeys.StrongStroke, c.Text2);
             Put(WindowKeys.OffFill, Colors.Transparent);

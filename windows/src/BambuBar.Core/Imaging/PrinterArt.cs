@@ -27,11 +27,11 @@ public static class PrinterArt
         public bool LightOn { get; init; } = true;
         /// <summary>Offline: the light off, then washed out (saturation 0.1, opacity 0.55) as the Mac's widgets show it.</summary>
         public bool Dimmed { get; init; }
-        /// <summary>beta: the model's name or code ("A1", "N7"), for <see cref="Badge"/>.</summary>
+        /// <summary>bediz: the model's name or code ("A1", "N7"), for <see cref="Badge"/>.</summary>
         public string? Model { get; init; }
     }
 
-    /// <summary>beta: when set (the Gamma theme), draws the scene in place of the printer art: a badge with the
+    /// <summary>bediz: when set (the tamga theme), draws the scene in place of the printer art: a badge with the
     /// model's name. <see cref="BadgeKey"/> names its look, so written files change with it.</summary>
     public static Func<Scene, int, int, Rgba?>? Badge { get; set; }
     public static string BadgeKey { get; set; } = "";

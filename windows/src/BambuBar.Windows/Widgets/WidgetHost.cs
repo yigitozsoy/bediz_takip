@@ -31,7 +31,7 @@ public sealed partial class WidgetHost : IDisposable
     /// <param name="installFolder">Where the installer put BambuBar.exe, <c>Rainmeter\</c> and <c>Skins\</c>.</param>
     public WidgetHost(string installFolder, string? root = null)
     {
-        _root = root ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Brand.Folder, "Widgets");
+        _root = root ?? Path.Combine(Brand.DataFolder(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)), "Widgets");
         _installedSkins = Path.Combine(installFolder, "Skins", "BambuBar");
         _rainmeterExe = Path.GetFullPath(Path.Combine(installFolder, "Rainmeter", "Rainmeter.exe"));
         _bambuBarExe = Path.Combine(installFolder, Brand.Exe);
@@ -77,6 +77,7 @@ public sealed partial class WidgetHost : IDisposable
         Directory.CreateDirectory(StateFolder);
         SyncSkins();
         WriteSettings();
+        RepairStubs();
         Revive();
         if (Widgets.Count > 0) _ = Launch();
         // No widgets, but ours left running from before: it goes.
@@ -189,7 +190,12 @@ public sealed partial class WidgetHost : IDisposable
         Directory.CreateDirectory(Path.Combine(BambuBarSkins, "@Resources"));
         File.WriteAllText(Path.Combine(BambuBarSkins, "@Resources", "App.inc"),
             $"; Written by {Brand.Name}.\r\n[Variables]\r\nBambuBarExe={_bambuBarExe}\r\n", new UTF8Encoding(true));
-        if (File.Exists(IniPath)) return;
+        if (File.Exists(IniPath))
+        {
+            // The folder may have moved (beta's BetaMonitor folder renamed to bediz): Rainmeter must look here.
+            WritePrivateProfileString("Rainmeter", "SkinPath", SkinsFolder + "\\", IniPath);
+            return;
+        }
         File.WriteAllText(IniPath, string.Join("\r\n",
             "[Rainmeter]",
             $"SkinPath={SkinsFolder}\\",
@@ -205,6 +211,18 @@ public sealed partial class WidgetHost : IDisposable
         foreach (var widget in Widgets)
             if (GetPrivateProfileInt(widget.Config, "Active", 0, IniPath) != 1)
                 WritePrivateProfileString(widget.Config, "Active", "1", IniPath);
+    }
+
+    /// <summary>A stub names its state file by full path: after the data folder moved (beta → bediz) the old path is
+    /// gone, so each stub that doesn't point into this <see cref="StateFolder"/> is written again.</summary>
+    private void RepairStubs()
+    {
+        foreach (var widget in Widgets)
+        {
+            var stub = Path.Combine(SkinsFolder, widget.Config, "Widget.ini");
+            if (!File.ReadAllText(stub).Contains("StateFile=" + StateFolder + "\\", StringComparison.OrdinalIgnoreCase))
+                WriteStub(widget);
+        }
     }
 
     private void WriteStub(Widget widget)

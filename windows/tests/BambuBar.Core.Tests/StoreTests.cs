@@ -39,7 +39,7 @@ public sealed class StoreTests : IDisposable
             Notifier = _recorder,
             Widgets = _recorder,
             Arguments = args,
-            DiscoveryPorts = [],
+            DiscoveryPorts = [], DiscoveryAddress = System.Net.IPAddress.Loopback,
         });
         return _store;
     });
@@ -264,7 +264,7 @@ public sealed class DemoConnectionScenes : IDisposable
         var store = _context.Invoke(() => new PrinterStore(new PrinterStore.Services
         {
             Settings = new AppSettings(null), History = new HistoryStore(null), Secrets = new MemorySecretStore(),
-            Arguments = ["--demo", scene], DiscoveryPorts = [],
+            Arguments = ["--demo", scene], DiscoveryPorts = [], DiscoveryAddress = System.Net.IPAddress.Loopback,
         }));
         _context.Send(_ => store.Start(), null);
         Assert.IsType(phase, _context.Invoke(() => store.Current!.Phase));

@@ -92,7 +92,7 @@ internal sealed class SetupPage(WindowContext ctx, DiscoveredPrinter? candidate)
         }
 
         // Connect, and why it can't yet.
-        _connectLabel = Ui.Text(Loc.T("Connect"), WRamp.Body, FontWeights.SemiBold, ThemeKeys.TextOnAccent);
+        _connectLabel = Ui.Text(Loc.T("Connect"), WRamp.Body, FontWeights.SemiBold, ThemeKeys.TextOnPrimary);
         _connectSpinner = new Spinner(14, Ctx.Animate) { Margin = new Thickness(0, 0, 8, 0), Visibility = Visibility.Collapsed };
         _connect = new ChromeButton
         {

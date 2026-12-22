@@ -7,7 +7,7 @@ using BambuBar.Core.Updates;
 // bambubar --probe-camera <host> <serial> <access-code> [seconds] [--jpeg|--rtsp] [--model <name>] [--insecure-tls] [--out <file.png>]
 if (CameraProbe.Parse(args) is { } camera) return await CameraProbe.RunAsync(camera, Console.Out);
 if (Probe.Parse(args) is { } probe) return await Probe.RunAsync(probe, Console.Out);
-// bambubar --art <out.png> <width> <height>: the installer's printer (installer/art/make-art.py), a P2S printing at 64 %
+// bambubar --art <out.png> <width> <height>: a P2S printing at 64 % (a look at the printer art; bediz's installer shows its mark)
 if (args is ["--art", var output, var w, var h])
 {
     var scene = new PrinterArt.Scene
@@ -20,7 +20,7 @@ if (args is ["--art", var output, var w, var h])
     File.WriteAllBytes(output, Png.Encode(art));
     return 0;
 }
-// bambubar --update-keygen: a new update signing key (beta). The private half goes into the PRINTPULSE_UPDATE_KEY
+// bambubar --update-keygen: a new update signing key (bediz). The private half goes into the PRINTPULSE_UPDATE_KEY
 // secret, the public half into UpdateSignature.SparklePublicKey.
 if (args is ["--update-keygen"])
 {

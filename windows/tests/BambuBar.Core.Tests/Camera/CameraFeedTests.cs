@@ -535,7 +535,7 @@ public sealed class CameraStoreTests : IDisposable
             var store = _store = new PrinterStore(new PrinterStore.Services
             {
                 Settings = new AppSettings(null), History = new HistoryStore(null), Secrets = new MemorySecretStore(),
-                DiscoveryPorts = [], Arguments = [],
+                DiscoveryPorts = [], DiscoveryAddress = System.Net.IPAddress.Loopback, Arguments = [],
                 Camera = new CameraServices { DecoderProblem = () => null, Client = _ => throw new InvalidOperationException("no connection") },
             });
             // Port 1 on loopback: refused at once, so the printer stays offline.

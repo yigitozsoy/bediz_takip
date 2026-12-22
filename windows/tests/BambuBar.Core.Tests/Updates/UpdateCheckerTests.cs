@@ -132,7 +132,7 @@ public sealed class UpdateCheckerTests : IDisposable
         await checker.CheckAsync(ct);
         Assert.Equal("The update feed couldn’t be read. Please try again later.", checker.Error);
 
-        var malformed = Checker("2.1");
+        var malformed = Checker("2");
         malformed.Start();
         _github.Serve(UpdateFeed.DefaultUrl.ToString(), File.ReadAllBytes(AppcastTests.Fixture("appcast-two-platforms.xml")));
         await malformed.CheckAsync(ct);

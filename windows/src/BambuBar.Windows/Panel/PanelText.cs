@@ -32,7 +32,7 @@ public static class PanelText
     }
 
     /// <summary>The panel's header line: model, then Wi-Fi or the link state. Without <paramref name="wifiWords"/>
-    /// a Wi-Fi strength is left out (beta draws it as <see cref="Theme.WifiBars"/>); Ethernet stays a word.</summary>
+    /// a Wi-Fi strength is left out (bediz draws it as <see cref="Theme.WifiBars"/>); Ethernet stays a word.</summary>
     public static string LinkLine(PrinterStore store, bool wifiWords = true)
     {
         if (store.Current is not { } current) return Loc.T("No printer set up");

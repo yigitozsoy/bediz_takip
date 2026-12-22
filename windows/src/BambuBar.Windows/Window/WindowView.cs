@@ -31,7 +31,7 @@ public sealed class WindowView : Border, IDisposable
     /// <summary>The strip at the top that is the window's caption (drag, double-click, Windows' own buttons): 40 until
     /// the window measures Windows' caption buttons and matches their height (MainWindow.FitCaption), so the buttons,
     /// the app's name and the supporter link share one line.</summary>
-    public const double DefaultTitleHeight = 40;
+    public static double DefaultTitleHeight => TamgaTheme.Active ? 48 : 40;
     private double _titleHeight = DefaultTitleHeight;
     private RowDefinition? _titleRow;
 
@@ -131,23 +131,46 @@ public sealed class WindowView : Border, IDisposable
         set { _showsAppName = value; _appName.Visibility = value ? Visibility.Visible : Visibility.Collapsed; }
     }
 
-    private CaptionClose _close = null!;
+    private bool _showsCaption;
+    private StackPanel _caption = null!;
 
-    /// <summary>beta: the title strip's own close button, the window's only caption button (no minimize or maximize).</summary>
-    public bool ShowsCloseButton
+    /// <summary>bediz: the title strip draws minimize, maximize and close itself, as kamug's title bar does.</summary>
+    public bool ShowsCaptionButtons
     {
-        get => _close.Visibility == Visibility.Visible;
-        set => _close.Visibility = value ? Visibility.Visible : Visibility.Collapsed;
+        get => _showsCaption;
+        set { _showsCaption = value; _caption.Visibility = value ? Visibility.Visible : Visibility.Collapsed; }
     }
 
-    /// <summary>beta: a flat close button as Windows draws it: an ✕ that turns white on red under the pointer.</summary>
-    private sealed class CaptionClose : Button
+    private CaptionButton _minimize = null!;
+    private CaptionButton _maximize = null!;
+    private bool _maximized;
+
+    /// <summary>The window is maximized: the middle caption button restores it.</summary>
+    public bool Maximized
+    {
+        get => _maximized;
+        set
+        {
+            _maximized = value;
+            _maximize.Set(value ? "\uE923" : "\uE922", value ? Loc.T("Restore Down") : Loc.T("Maximize"));
+        }
+    }
+
+    /// <summary>bediz: the title bar's own buttons, handled by the window.</summary>
+    public event Action? MinimizeRequested;
+    public event Action? MaximizeRequested;
+    public event Action<bool>? PinChanged;
+
+    /// <summary>bediz: a flat caption button as Windows draws it; the close one turns white on red under the pointer.</summary>
+    private sealed class CaptionButton : Button
     {
         private readonly TextBlock _glyph;
+        private readonly bool _closes;
 
-        public CaptionClose()
+        public CaptionButton(string glyph, string name, bool closes = false)
         {
-            _glyph = Icons.Glyph(Icons.Close, 10, ThemeKeys.TextPrimary);
+            _closes = closes;
+            _glyph = Icons.Glyph(glyph, 10, ThemeKeys.TextPrimary);
             var border = new FrameworkElementFactory(typeof(Border));
             border.SetValue(Border.BackgroundProperty, new TemplateBindingExtension(BackgroundProperty));
             var content = new FrameworkElementFactory(typeof(ContentPresenter));
@@ -159,21 +182,26 @@ public sealed class WindowView : Border, IDisposable
             Width = 46;
             Background = Brushes.Transparent;
             FocusVisualStyle = Chrome.FocusVisual(new CornerRadius(0));
-            AutomationProperties.SetName(this, Loc.T("Close"));
-            Ui.Tip(this, Loc.T("Close"));
+            Set(glyph, name);
             MouseEnter += (_, _) => Paint();
             MouseLeave += (_, _) => Paint();
-            IsPressedChanged();
+            DependencyPropertyDescriptor.FromProperty(IsPressedProperty, typeof(Button)).AddValueChanged(this, (_, _) => Paint());
         }
 
-        private void IsPressedChanged() =>
-            DependencyPropertyDescriptor.FromProperty(IsPressedProperty, typeof(Button)).AddValueChanged(this, (_, _) => Paint());
+        public void Set(string glyph, string name)
+        {
+            _glyph.Text = glyph;
+            AutomationProperties.SetName(this, name);
+            Ui.Tip(this, name);
+        }
 
         private void Paint()
         {
             var hot = IsMouseOver;
-            Background = !hot ? Brushes.Transparent : Palette.Brush(IsPressed ? Color.FromRgb(0xC4, 0x2B, 0x1C) : Color.FromRgb(0xE8, 0x11, 0x23));
-            if (hot) _glyph.Foreground = Brushes.White;
+            if (!hot) Background = Brushes.Transparent;
+            else if (_closes) Background = Palette.Brush(IsPressed ? Color.FromRgb(0xC4, 0x2B, 0x1C) : Color.FromRgb(0xE8, 0x11, 0x23));
+            else SetResourceReference(BackgroundProperty, IsPressed ? ThemeKeys.SubtlePressed : ThemeKeys.SubtleHover);
+            if (hot && _closes) _glyph.Foreground = Brushes.White;
             else _glyph.SetResourceReference(TextBlock.ForegroundProperty, ThemeKeys.TextPrimary);
         }
     }
@@ -204,7 +232,7 @@ public sealed class WindowView : Border, IDisposable
 
     public void ApplyTheme(ThemeVariant variant)
     {
-        if (variant == Variant && _themeStamp == GammaTheme.Stamp) return;
+        if (variant == Variant && _themeStamp == TamgaTheme.Stamp) return;
         Variant = variant;
         _page?.Dispose();
         _page = null;
@@ -220,7 +248,7 @@ public sealed class WindowView : Border, IDisposable
 
     private void Build()
     {
-        _themeStamp = GammaTheme.Stamp;
+        _themeStamp = TamgaTheme.Stamp;
         Theme = WindowTheme.Create(Variant);
         Resources.MergedDictionaries.Clear();
         Resources.MergedDictionaries.Add(Theme);
@@ -249,9 +277,127 @@ public sealed class WindowView : Border, IDisposable
         var title = TitleStrip();
         Grid.SetColumnSpan(title, 2);
         root.Children.Add(Ui.At(title, 0, 0));
-        root.Children.Add(Ui.At(Sidebar(), 0, 1));
+        var sidebar = Sidebar();
         root.Children.Add(Ui.At(Layer(), 1, 1));
+        _statusBar = null;
+        if (TamgaTheme.Active)
+        {
+            // bediz: kamug's window: the sidebar on a card of its own, one flat background, a line of facts below.
+            root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            var card = new Border { Child = sidebar, CornerRadius = new CornerRadius(10), BorderThickness = new Thickness(1), Margin = new Thickness(10, 6, 0, 4) };
+            card.SetResourceReference(BackgroundProperty, WindowKeys.SideFill);
+            card.SetResourceReference(BorderBrushProperty, ThemeKeys.CardStroke);
+            root.Children.Insert(1, Ui.At(card, 0, 1));
+            _sidebarCard = card;
+            _sidebarColumn = root.ColumnDefinitions[0];
+            ShowSidebar(!_settings.Get(WindowSettings.SidebarHidden, false));
+            var status = StatusBar();
+            Grid.SetColumnSpan(status, 2);
+            root.Children.Add(Ui.At(status, 0, 2));
+        }
+        else root.Children.Insert(1, Ui.At(sidebar, 0, 1));
         Child = root;
+    }
+
+    private Border _sidebarCard = null!;
+    private ColumnDefinition _sidebarColumn = null!;
+    private ChromeButton? _panelButton;
+    private TextBlock? _statusBar;
+    private TextBlock? _windowTitle;
+
+    private void ShowSidebar(bool shown)
+    {
+        _sidebarCard.Visibility = shown ? Visibility.Visible : Visibility.Collapsed;
+        _sidebarColumn.Width = shown ? new GridLength(SidebarWidth() + 11) : new GridLength(0);
+        if (_panelButton is { } button) Mark(button, shown);
+    }
+
+    /// <summary>A title bar button that stays filled while it's on (kamug's IconBtn:checked).</summary>
+    private static void Mark(ChromeButton button, bool on)
+    {
+        button.Selected = on;
+        button.Look = on ? new ButtonLook(WindowKeys.NavSelected, WindowKeys.NavSelected, WindowKeys.NavPressed) : ButtonLook.Subtle;
+    }
+
+    /// <summary>kamug's status bar: where the printer is in the list, its name, state, time left.</summary>
+    private FrameworkElement StatusBar()
+    {
+        var icon = Icons.Glyph(AppPage.About.Glyph(), 14, ThemeKeys.TextSecondary);
+        _statusBar = Ui.Tabular(Ui.Text("", 12, null, ThemeKeys.TextSecondary));
+        _statusBar.Margin = new Thickness(14, 0, 0, 1);
+        _statusBar.VerticalAlignment = VerticalAlignment.Center;
+        var row = Ui.Columns("Auto", "*");
+        row.Children.Add(Ui.At(icon, 0));
+        row.Children.Add(Ui.At(_statusBar, 1));
+        row.Height = 36;
+        row.Margin = new Thickness(20, 0, 20, 0);
+        return row;
+    }
+
+    private void FillStatus()
+    {
+        if (_windowTitle is { } title)
+            title.Text = _store.Current is { IsOnline: true, Status: { JobName.Length: > 0 } s } && s.State != JobState.Idle ? s.JobName : "";
+        if (_statusBar is null) return;
+        var parts = new List<string>();
+        if (_store.Current is { } current && _store.IsConfigured)
+        {
+            if (_store.HasMultiplePrinters) parts.Add($"{_store.Sessions.IndexOf(current) + 1} / {_store.Sessions.Count}");
+            parts.Add(current.Config.Name);
+            parts.Add(current.ShortState);
+            if (current is { IsOnline: true, Status: { } status } && status.State.IsActive() && status.RemainingMinutes > 0)
+                parts.Add(Loc.F("%@ left", Format.Duration(status.RemainingMinutes)));
+        }
+        else parts.Add(Loc.T("Set up to begin"));
+        _statusBar.Text = string.Join("  ·  ", parts);
+    }
+
+    /// <summary>kamug's title bar tools beside the mark: the side panel, the pin, and the rest behind "•••".</summary>
+    private StackPanel Tools()
+    {
+        ChromeButton Tool(string glyph, string name, Action click)
+        {
+            var button = new ChromeButton { Width = 36, Height = 32, Padding = new Thickness(0), Content = Icons.Glyph(glyph, 16, ThemeKeys.TextPrimary), Margin = new Thickness(0, 0, 2, 0) };
+            AutomationProperties.SetName(button, name);
+            Ui.Tip(button, name);
+            button.Click += (_, _) => click();
+            WindowChrome.SetIsHitTestVisibleInChrome(button, true);
+            return button;
+        }
+        _panelButton = Tool("\uE700", Loc.T("Side panel"), () =>
+        {
+            var show = _sidebarCard.Visibility != Visibility.Visible;
+            _settings.Set(WindowSettings.SidebarHidden, !show);
+            ShowSidebar(show);
+        });
+        ChromeButton pin = null!;
+        void ShowPin(bool on)
+        {
+            pin.Content = Icons.Glyph(on ? Icons.Pinned : Icons.Pin, 16, ThemeKeys.TextPrimary);
+            Mark(pin, on);
+        }
+        pin = Tool(Icons.Pin, Loc.T("Keep on top"), () =>
+        {
+            var on = pin.Selected != true;
+            _settings.Set(WindowSettings.Pinned, on);
+            ShowPin(on);
+            PinChanged?.Invoke(on);
+        });
+        ShowPin(_settings.Get(WindowSettings.Pinned, false));
+        ChromeButton more = null!;
+        more = Tool("\uE712", Loc.T("More"), () => MenuPopup.Show(more, Theme, MoreEntries()));
+        more.Expanded = false;
+        return new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Children = { _panelButton, pin, more } };
+    }
+
+    /// <summary>The pages (the sidebar may be hidden) and bediz on GitHub.</summary>
+    private List<MenuEntry> MoreEntries()
+    {
+        var entries = AppPages.Order.Where(p => p != AppPage.Fleet || _store.HasMultiplePrinters)
+            .Select(p => new MenuEntry(p.Title(), () => Show(p), p == Section)).ToList();
+        entries.Add(MenuEntry.Separator);
+        entries.Add(new MenuEntry("GitHub", () => W.Open(Website.Home)));
+        return entries;
     }
 
     /// <summary>Just wide enough for the longest page name in this language, within the Mac's sidebar column (190 to
@@ -262,7 +408,7 @@ public sealed class WindowView : Border, IDisposable
         var typeface = new Typeface(family, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
         var longest = AppPages.Order.Max(page => new FormattedText(page.Title(), CultureInfo.CurrentUICulture,
             FlowDirection.LeftToRight, typeface, NavItem.LabelSize, Brushes.Black, 1).WidthIncludingTrailingWhitespace);
-        return Math.Clamp(Math.Ceiling(longest + NavItem.Chrome), 190, 260);
+        return Math.Clamp(Math.Ceiling(longest + NavItem.Chrome), TamgaTheme.Active ? 210 : 190, 260);
     }
 
     private void PaintBackground()
@@ -276,14 +422,18 @@ public sealed class WindowView : Border, IDisposable
     private Grid TitleStrip()
     {
         var grid = Ui.Columns("Auto", "*", "Auto", "Auto");
-        // beta: as Gamma Player's title bar, the logo's letter alone (Georgia's Β) in the theme's text colour;
-        // the classic look keeps the icon as the taskbar and Start show it.
+        _panelButton = null;
+        _windowTitle = null;
+        // bediz: as kamug's and yazıt's title bars, the logo's letter alone (the Göktürk "b") in the theme's text
+        // colour; the classic look keeps the icon as the taskbar and Start show it.
         FrameworkElement mark;
-        if (GammaTheme.Active)
+        if (TamgaTheme.Active)
         {
-            var letter = Ui.Text("Β", 15, null, ThemeKeys.TextPrimary);
-            letter.FontFamily = new FontFamily("Georgia");
-            letter.Margin = new Thickness(0, -1, 0, 0);
+            var letter = new System.Windows.Shapes.Path
+            {
+                Data = BedizMark.Letter(17), VerticalAlignment = VerticalAlignment.Center, SnapsToDevicePixels = true,
+            };
+            letter.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, ThemeKeys.TextPrimary);
             mark = letter;
         }
         else
@@ -296,15 +446,35 @@ public sealed class WindowView : Border, IDisposable
         mark.Margin = new Thickness(14, mark.Margin.Top, 9, 0);
         var name = Ui.Text(Brand.Name, 12, null, ThemeKeys.TextSecondary);
         _appName = new StackPanel { Orientation = Orientation.Horizontal, Children = { mark, name }, Visibility = _showsAppName ? Visibility.Visible : Visibility.Collapsed };
+        if (TamgaTheme.Active)
+        {
+            // kamug's: the letter alone, the tools beside it, and what's on (the job) in the middle of the window.
+            mark.Margin = new Thickness(26, 0, 14, 0);
+            ((StackPanel)_appName).Children.Remove(name);
+            ((StackPanel)_appName).Children.Add(Tools());
+            _windowTitle = Ui.Text("", 12);
+            _windowTitle.HorizontalAlignment = HorizontalAlignment.Center;
+            _windowTitle.VerticalAlignment = VerticalAlignment.Center;
+            _windowTitle.Margin = new Thickness(200, 0, 200, 0);
+            _windowTitle.IsHitTestVisible = false;
+            Grid.SetColumnSpan(_windowTitle, 4);
+            grid.Children.Add(_windowTitle);
+        }
         grid.Children.Add(Ui.At(_appName, 0));
         _supporter = new Region();
         var right = new Border { Child = _supporter.Host, Margin = new Thickness(0, 0, _captionReserve + 12, 0), VerticalAlignment = VerticalAlignment.Center };
         WindowChrome.SetIsHitTestVisibleInChrome(_supporter.Host, true);
         grid.Children.Add(Ui.At(right, 2));
-        _close = new CaptionClose { Visibility = Visibility.Collapsed };
-        _close.Click += (_, _) => CloseRequested?.Invoke();
-        WindowChrome.SetIsHitTestVisibleInChrome(_close, true);
-        grid.Children.Add(Ui.At(_close, 3));
+        _minimize = new CaptionButton("\uE921", Loc.T("Minimize"));
+        _minimize.Click += (_, _) => MinimizeRequested?.Invoke();
+        _maximize = new CaptionButton("\uE922", Loc.T("Maximize"));
+        _maximize.Click += (_, _) => MaximizeRequested?.Invoke();
+        Maximized = _maximized;
+        var close = new CaptionButton("\uE8BB", Loc.T("Close"), closes: true);
+        close.Click += (_, _) => CloseRequested?.Invoke();
+        _caption = new StackPanel { Orientation = Orientation.Horizontal, Children = { _minimize, _maximize, close }, Visibility = _showsCaption ? Visibility.Visible : Visibility.Collapsed };
+        foreach (UIElement button in _caption.Children) WindowChrome.SetIsHitTestVisibleInChrome(button, true);
+        grid.Children.Add(Ui.At(_caption, 3));
         return grid;
     }
 
@@ -312,7 +482,7 @@ public sealed class WindowView : Border, IDisposable
     {
         _picker = new Region();
         _footer = new Region();
-        var list = new NavList { Margin = new Thickness(4, 4, 4, 0) };
+        var list = new NavList { Margin = TamgaTheme.Active ? new Thickness(8) : new Thickness(4, 4, 4, 0) };
         KeyboardNavigation.SetDirectionalNavigation(list, KeyboardNavigationMode.Contained);
         _nav.Clear();
         foreach (var page in AppPages.Order)
@@ -325,7 +495,7 @@ public sealed class WindowView : Border, IDisposable
         var scroller = new ScrollViewer { Content = list, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false };
         AutomationProperties.SetName(list, Brand.Name);
         var dock = new DockPanel { LastChildFill = true };
-        _picker.Host.Margin = new Thickness(12, 0, 12, 8);
+        _picker.Host.Margin = TamgaTheme.Active ? new Thickness(8, 8, 8, 0) : new Thickness(12, 0, 12, 8);
         DockPanel.SetDock(_picker.Host, Dock.Top);
         DockPanel.SetDock(_footer.Host, Dock.Bottom);
         dock.Children.Add(_picker.Host);
@@ -438,7 +608,8 @@ public sealed class WindowView : Border, IDisposable
             AutomationProperties.SetName(_layer, Section == AppPage.Fleet && !_store.HasMultiplePrinters ? AppPage.Printer.Title() : Section.Title());
         }
         FillSidebar();
-        FillSupporter();
+        if (TamgaTheme.Active) FillStatus();
+        else FillSupporter();
         _page.Refresh();
     }
 
@@ -460,6 +631,12 @@ public sealed class WindowView : Border, IDisposable
         else
         {
             _picker.Hide();
+            // bediz: the status bar says it.
+            if (TamgaTheme.Active)
+            {
+                _footer.Hide();
+                return;
+            }
             var line = FooterLine();
             _footer.Show($"{current?.Id}|{_store.PrinterName}|{line}|{(current is null ? "" : ArtKey(current))}", () => Footer(current, line));
         }
@@ -497,7 +674,7 @@ public sealed class WindowView : Border, IDisposable
         return Ui.ReadAsOne(grid, $"{name.Text}, {line}");
     }
 
-    /// <summary>beta on GitHub, where "Support this project" was.</summary>
+    /// <summary>bediz on GitHub, where "Support this project" was.</summary>
     private void FillSupporter() =>
         _supporter.Show("github", () =>
         {
@@ -599,7 +776,8 @@ public sealed class WindowView : Border, IDisposable
     {
         private readonly Border _indicator;
 
-        public const double LabelSize = 15;
+        public static double LabelSize => TamgaTheme.Active ? 13 : 15;
+        private readonly TextBlock _label;
 
         /// <summary>Everything in the sidebar's width but the label: the list's margins (4 + 4), the accent bar (3), the
         /// tile and its margins (8 + 28 + 12), the right padding (8) and some air after the longest name (16).</summary>
@@ -611,13 +789,14 @@ public sealed class WindowView : Border, IDisposable
             _indicator.SetResourceReference(BackgroundProperty, ThemeKeys.AccentFill);
             var icon = Tile(page);
             icon.Margin = new Thickness(8, 0, 12, 0);
-            var label = Ui.Text(page.Title(), LabelSize);
+            var label = _label = Ui.Text(page.Title(), LabelSize);
             var grid = Ui.Columns("Auto", "Auto", "*");
             grid.Children.Add(Ui.At(_indicator, 0));
             grid.Children.Add(Ui.At(icon, 1));
             grid.Children.Add(Ui.At(label, 2));
             Content = grid;
-            Height = 38;
+            Height = TamgaTheme.Active ? 36 : 38;
+            if (TamgaTheme.Active) CornerRadius = new CornerRadius(6);
             Margin = new Thickness(0, 1, 0, 1);
             Padding = new Thickness(0, 0, 8, 0);
             HorizontalContentAlignment = HorizontalAlignment.Stretch;
@@ -633,8 +812,8 @@ public sealed class WindowView : Border, IDisposable
         /// <summary>The page's icon, white on a rounded tile of its colour lit from above.</summary>
         private static Border Tile(AppPage page)
         {
-            // beta's Gamma look: a plain icon in the text colour, as in Gamma's sidebar.
-            if (GammaTheme.Active)
+            // bediz's tamga look: a plain icon in the text colour, as in tamga's sidebar.
+            if (TamgaTheme.Active)
                 return new Border
                 {
                     Width = 28, Height = 28,
@@ -666,6 +845,12 @@ public sealed class WindowView : Border, IDisposable
         private void Paint(bool showing)
         {
             Selected = showing;
+            // kamug's list: the page on show in the text colour and bold, the others a step back.
+            if (TamgaTheme.Active)
+            {
+                _label.FontWeight = showing ? FontWeights.SemiBold : FontWeights.Normal;
+                _label.SetResourceReference(TextBlock.ForegroundProperty, showing ? ThemeKeys.TextPrimary : ThemeKeys.TextSecondary);
+            }
             _indicator.Visibility = showing ? Visibility.Visible : Visibility.Hidden;
             Look = showing
                 ? new ButtonLook(WindowKeys.NavSelected, WindowKeys.NavSelected, WindowKeys.NavPressed)
@@ -703,7 +888,7 @@ internal sealed class SidebarPicker : ChromeButton
         grid.Children.Add(Ui.At(new Stack { Spacing = 1, VerticalAlignment = VerticalAlignment.Center, Children = { name, line } }, 1));
         grid.Children.Add(Ui.At(chevrons, 2));
         Content = grid;
-        Look = ButtonLook.Card;
+        Look = TamgaTheme.Active ? ButtonLook.Subtle : ButtonLook.Card;
         CornerRadius = Metrics.Tile;
         Padding = new Thickness(10, 8, 10, 8);
         HorizontalContentAlignment = HorizontalAlignment.Stretch;

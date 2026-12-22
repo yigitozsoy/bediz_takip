@@ -17,7 +17,9 @@ public sealed record ButtonLook(string? Rest, string? Hover, string? Pressed, st
     /// <summary>A standard button with a hairline.</summary>
     public static readonly ButtonLook Standard = new(ThemeKeys.ControlFill, ThemeKeys.ControlHover, ThemeKeys.ControlPressed, ThemeKeys.ControlStroke);
     /// <summary>The prominent one (the Mac's accentDeep gradient).</summary>
-    public static readonly ButtonLook Accent = new(ThemeKeys.AccentFill, ThemeKeys.AccentHover, ThemeKeys.AccentPressed);
+    public static readonly ButtonLook Accent = new(ThemeKeys.PrimaryFill, ThemeKeys.PrimaryHover, ThemeKeys.PrimaryPressed);
+    /// <summary>bediz: icon buttons. kamug's have no fill until hovered; the classic look keeps the Mac's circle.</summary>
+    public static ButtonLook Icon => TamgaTheme.Active ? Subtle : Standard;
     /// <summary>A card-like row (the Mac's .panel on a button).</summary>
     public static readonly ButtonLook Card = new(ThemeKeys.CardFill, ThemeKeys.ControlHover, ThemeKeys.ControlPressed, ThemeKeys.CardStroke);
 
@@ -63,12 +65,8 @@ public class ChromeButton : Button
         FocusVisualStyle = Chrome.FocusVisual(Metrics.Control);
         IsEnabledChanged += (_, _) => Opacity = IsEnabled ? 1 : 0.4;
         Chrome.Apply(this, _look, false, false);
-        // beta's Gamma look: filled buttons (Pause, Stop, Set Up…, Check Now) are pills, like Gamma's.
-        if (GammaTheme.Active)
-            SizeChanged += (_, e) =>
-            {
-                if (_look != ButtonLook.Subtle && e.NewSize.Height is > 0 and <= 44) CornerRadius = new CornerRadius(e.NewSize.Height / 2);
-            };
+        // The property's default is fixed when the type loads; the theme's corner may have changed since.
+        CornerRadius = Metrics.Control;
     }
 
     public CornerRadius CornerRadius

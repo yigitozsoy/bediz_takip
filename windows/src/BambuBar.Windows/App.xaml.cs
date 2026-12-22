@@ -38,15 +38,18 @@ public partial class App : Application
     private RelayNotifier? _relay;
     private MainWindow? _window;
     private string[] _arguments = [];
+    private readonly CancellationTokenSource _consoleStop = new();
 
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
-        CrashLog.Install(this);
-        BambuBar.Theme.SmoothScroll.Install();
         var args = e.Args;
         _arguments = args;
         var ephemeral = PrinterStore.IsEphemeralRun(args);
+        // beta → bediz: its folders under %APPDATA% and %LOCALAPPDATA% are renamed once, before anything reads them.
+        if (!ephemeral) LegacyData.Migrate();
+        CrashLog.Install(this);
+        BambuBar.Theme.SmoothScroll.Install();
 
         // Demo and developer runs live beside the real app; everything else is one copy per session.
         if (!ephemeral)
@@ -66,8 +69,8 @@ public partial class App : Application
 
         var folder = AppSettings.DefaultFolder;
         _settings = new AppSettings(ephemeral ? null : Path.Combine(folder, "settings.json"));
-        // beta's theme and accent, before any window is built.
-        GammaTheme.Load(_settings);
+        // bediz's theme and accent, before any window is built.
+        TamgaTheme.Load(_settings);
         // The language picked in Settings, else the first of Windows' languages the catalog has.
         // Only the language shown (and English): a language change restarts the app.
         string? language = null;
@@ -86,13 +89,13 @@ public partial class App : Application
             AppIdentity.Register();
             notifier = _notifier = new ToastNotifier(() => _tray, link => Handle([link]));
         }
-        // beta: every notification also plays a chime and goes to Discord / Telegram when they're set up.
+        // bediz: every notification also plays a chime and goes to Discord / Telegram when they're set up.
         ISecretStore secrets = ephemeral ? new MemorySecretStore() : new CredentialStore();
         notifier = _notifier = _relay = new RelayNotifier(notifier, _settings, secrets, new SoundEffects());
         _store = new PrinterStore(new PrinterStore.Services
         {
             Settings = _settings,
-            History = new HistoryStore(ephemeral ? null : Path.Combine(folder, "history.json"), HistoryStore.BetaMonitorLimit),
+            History = new HistoryStore(ephemeral ? null : Path.Combine(folder, "history.json"), HistoryStore.BedizLimit),
             Secrets = secrets,
             // Written on a worker: the art's PNG and Rainmeter's reload would freeze the UI (QueuedWidgetSink).
             Widgets = _widgets is null ? null : new QueuedWidgetSink(_widgets.State),
@@ -113,12 +116,21 @@ public partial class App : Application
         ((System.Collections.Specialized.INotifyCollectionChanged)_store.Sessions).CollectionChanged += (_, _) => CameraWindow.CloseWhereHidden(_store);
         _store.Start();
 
+        // bediz: the developer console (the key under Esc in the window) and `bediz.exe cli …` from a terminal.
+        var commands = DevTools.BedizCommands.Build(new DevTools.ConsoleServices
+        {
+            Store = _store, Settings = _settings, ShowWindow = page => ShowWindow(page), TogglePanel = TogglePanel,
+        });
+        DevTools.DevConsoleHost.Configure(commands, _settings);
+        if (!ephemeral || Environment.GetEnvironmentVariable("BEDIZ_CLI_PIPE") is { Length: > 0 })
+            _ = ConsolePipe.Serve(SingleInstance.CliPipe, argv => Dispatcher.Invoke(() => commands.Run(argv)), _consoleStop.Token);
+
         if (!ephemeral)
         {
-            // Updates: beta's appcast on its GitHub releases, checked daily for everyone (no supporter license),
-            // Ed25519-verified with beta's own key before the installer runs.
+            // Updates: bediz's appcast on its GitHub releases, checked daily for everyone (no supporter license),
+            // Ed25519-verified with bediz's own key before the installer runs.
             _updates = new UpdateChecker(() => true, _settings, new UpdateFeed(),
-                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Brand.Folder, "Updates"));
+                Path.Combine(Brand.DataFolder(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)), "Updates"));
             _updates.PropertyChanged += (_, _) => Dispatcher.BeginInvoke(ShowUpdateOffer);
             _updates.Start();
         }
@@ -254,6 +266,7 @@ public partial class App : Application
                 ReleaseMemorySoon();
             };
             _window = window;
+            DevTools.DevConsoleHost.Attach(window);
         }
         if (page is { } p) _window.Show(p);
         _window.Present();
@@ -349,6 +362,7 @@ public partial class App : Application
     {
         // Each step on its own: one that fails is logged and the rest still let go (a crash on Quit helps nobody).
         CrashLog.Quitting = true;
+        _consoleStop.Cancel();
         SystemEvents.PowerModeChanged -= OnPowerModeChanged;
         SystemEvents.SessionSwitch -= OnSessionSwitch;
         CrashLog.Step("cameras", CameraWindow.CloseAll);

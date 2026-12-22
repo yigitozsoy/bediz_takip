@@ -57,8 +57,8 @@ public sealed class ProgressCapsule : FrameworkElement
         var w = ActualWidth;
         var h = ActualHeight;
         if (w <= 0 || h <= 0) return;
-        // beta: under the Gamma theme the bar is Gamma's (and YouTube's): a thin flat line, no gradient or shine.
-        if (GammaTheme.Active)
+        // bediz: under the tamga theme the bar is tamga's (and YouTube's): a thin flat line, no gradient or shine.
+        if (TamgaTheme.Active)
         {
             const double thin = 4;
             var top = (h - thin) / 2;
@@ -297,7 +297,7 @@ public sealed class Spinner : FrameworkElement
 
     private void Spin(bool on)
     {
-        // beta: a spinner says "working", so it turns even with Windows' animation effects off (as Windows' own
+        // bediz: a spinner says "working", so it turns even with Windows' animation effects off (as Windows' own
         // progress ring does); a still quarter arc looked broken.
         if (!_animate) return;
         _rotation.BeginAnimation(RotateTransform.AngleProperty, on && IsVisible
@@ -333,12 +333,12 @@ public static class ArtImage
     {
         var key = string.Join('|', scene.Shape, scene.State, Math.Round(PrinterArt.ShownFraction(scene.State, scene.Progress), 2),
             scene.Filament, string.Join(',', scene.Spools), scene.LightOn, scene.Dimmed, width, height,
-            GammaTheme.Active ? $"{scene.Model}|{GammaTheme.Stamp}|{AppTheme.Current}" : "");
+            TamgaTheme.Active ? $"{scene.Model}|{TamgaTheme.Stamp}|{AppTheme.Current}" : "");
         if (Cache.TryGetValue(key, out var hit)) return hit;
         if (Cache.Count > 48) Cache.Clear();
         BitmapSource? bitmap = null;
-        // beta: the Gamma theme shows the model's badge, in the window's light or dark variant.
-        if (GammaTheme.Active)
+        // bediz: the tamga theme shows the model's badge, in the window's light or dark variant.
+        if (TamgaTheme.Active)
         {
             bitmap = ModelBadge.Bitmap(scene, (int)(width * Scale), (int)(height * Scale), 96 * Scale);
             Cache[key] = bitmap;

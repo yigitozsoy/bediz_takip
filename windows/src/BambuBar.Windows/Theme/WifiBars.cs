@@ -5,7 +5,7 @@ using System.Windows.Media;
 namespace BambuBar.Theme;
 
 /// <summary>
-/// beta: Wi-Fi strength as Windows draws it: a dot with three arcs fanning up from it. <see cref="Level"/> 1–4 fills
+/// bediz: Wi-Fi strength as Windows draws it: a dot with three arcs fanning up from it. <see cref="Level"/> 1–4 fills
 /// that many parts (the dot first); the rest stay faint. Decorative: the text beside it names the strength for
 /// screen readers.
 /// </summary>

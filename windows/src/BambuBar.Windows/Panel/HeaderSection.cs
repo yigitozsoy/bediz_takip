@@ -100,7 +100,7 @@ internal sealed class HeaderSection : PanelSection, IDisposable
 
     public override FrameworkElement Root => _root;
 
-    private static readonly ButtonLook Circle = new(ThemeKeys.ControlFill, ThemeKeys.ControlHover, ThemeKeys.SubtleHover);
+    private static ButtonLook Circle => TamgaTheme.Active ? ButtonLook.Subtle : new(ThemeKeys.ControlFill, ThemeKeys.ControlHover, ThemeKeys.SubtleHover);
 
     private static ChromeButton HeaderButton(UIElement glyph, string name, string help)
     {
@@ -129,7 +129,7 @@ internal sealed class HeaderSection : PanelSection, IDisposable
         _pickerName.Text = Store.PrinterName;
         AutomationProperties.SetName(_picker, Store.PrinterName);
         _plainTitle.Text = configured ? Store.PrinterName : Brand.Name;
-        // beta: Wi-Fi strength as an icon whose arcs fill with the signal; the words stay its tooltip and the line's
+        // bediz: Wi-Fi strength as an icon whose arcs fill with the signal; the words stay its tooltip and the line's
         // name for screen readers.
         var signal = Store.Current is { Phase: PrinterConnection.Phase.Online, Status.WifiSignal: { } dbm } && dbm != -90 ? dbm : (int?)null;
         _linkLine.Text = PanelText.LinkLine(Store, wifiWords: signal is null);

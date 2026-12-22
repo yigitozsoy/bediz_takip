@@ -34,7 +34,7 @@ public sealed partial class TrayIcon : IDisposable
 
     private Action? _balloonClicked;
 
-    /// <summary>beta: a notification from the tray icon (Windows files it with the app's other notifications);
+    /// <summary>bediz: a notification from the tray icon (Windows files it with the app's other notifications);
     /// <paramref name="clicked"/> runs when the person clicks it.</summary>
     public void Notify(string title, string body, Action clicked)
     {

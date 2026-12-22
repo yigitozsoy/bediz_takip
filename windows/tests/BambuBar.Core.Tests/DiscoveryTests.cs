@@ -19,9 +19,9 @@ public class DiscoveryTests
         using var slicer = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
         slicer.ExclusiveAddressUse = false;
         slicer.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.ReuseAddress, true);
-        slicer.Bind(new IPEndPoint(IPAddress.Any, port));
+        slicer.Bind(new IPEndPoint(IPAddress.Loopback, port));
 
-        using var discovery = new Discovery([port]);
+        using var discovery = new Discovery([port], IPAddress.Loopback);   // loopback: no firewall prompt
         discovery.Start();
         Assert.Contains(port, discovery.ListeningPorts);
         discovery.Stop();

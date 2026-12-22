@@ -23,6 +23,9 @@ public sealed class MainWindow : Window
 
     private readonly AppSettings _settings;
     private readonly WindowView _view;
+    /// <summary>The view, with bediz's developer console over its top (DevTools).</summary>
+    private readonly System.Windows.Controls.Grid _layer = new();
+    private DevTools.ConsolePanel? _console;
     private readonly bool _chrome;
     private nint _hwnd;
 
@@ -38,15 +41,16 @@ public sealed class MainWindow : Window
         UseLayoutRounding = true;
         _view = new WindowView(store, settings, services, AppTheme.Current, animate: true);
         _view.CloseRequested += Close;
-        Content = _view;
+        _layer.Children.Add(_view);
+        Content = _layer;
         UseTheme();
 
         // Windows 11 22H2+: the content runs up under the title bar on Mica, with Windows' own caption buttons; the
         // strip at the top of the view is the caption.
         _chrome = AppTheme.HasSystemBackdrop;
-        // beta: under the Gamma theme the window draws its own title bar with a close button only (Gamma's flat
-        // background hid Windows' caption buttons, and minimize / maximize aren't wanted in a monitor).
-        if (GammaTheme.Active)
+        // bediz: under the tamga theme the window draws its own title bar, kamug's: tools on the left, minimize,
+        // maximize and close on the right (its flat background hides Windows' own).
+        if (TamgaTheme.Active)
         {
             _chrome = false;
             WindowChrome.SetWindowChrome(this, new WindowChrome
@@ -55,7 +59,11 @@ public sealed class MainWindow : Window
                 ResizeBorderThickness = SystemParameters.WindowResizeBorderThickness, CornerRadius = new CornerRadius(0),
             });
             _view.CaptionReserve = 0;
-            _view.ShowsCloseButton = true;
+            _view.ShowsCaptionButtons = true;
+            _view.MinimizeRequested += () => WindowState = WindowState.Minimized;
+            _view.MaximizeRequested += () => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+            _view.PinChanged += on => Topmost = on;
+            Topmost = settings.Get(WindowSettings.Pinned, false);
         }
         else if (_chrome)
         {
@@ -74,8 +82,11 @@ public sealed class MainWindow : Window
         {
             _hwnd = new WindowInteropHelper(this).Handle;
             ApplyBackdrop();
+            _view.Maximized = WindowState == WindowState.Maximized;
+            // DWMWCP_ROUND: a window with its own frame gets Windows 11's corners only when it asks.
+            if (_view.ShowsCaptionButtons) Native.SetAttribute(_hwnd, Native.DWMWA_WINDOW_CORNER_PREFERENCE, 2);
         };
-        StateChanged += (_, _) => { FitMaximized(); FitCaption(); };
+        StateChanged += (_, _) => { FitMaximized(); FitCaption(); _view.Maximized = WindowState == WindowState.Maximized; };
         ContentRendered += (_, _) => FitCaption();
         DpiChanged += (_, _) => Dispatcher.BeginInvoke(FitCaption, System.Windows.Threading.DispatcherPriority.Loaded);
         PreviewKeyDown += OnPreviewKeyDown;
@@ -91,6 +102,16 @@ public sealed class MainWindow : Window
     }
 
     public WindowView View => _view;
+
+    /// <summary>bediz: the developer console strip, under the title bar and over the page.</summary>
+    public void AttachConsole(DevTools.ConsolePanel panel)
+    {
+        if (_console is not null) _layer.Children.Remove(_console);
+        _console = panel;
+        panel.Margin = new Thickness(0, _view.TitleHeight, 0, 0);
+        System.Windows.Controls.Panel.SetZIndex(panel, 10);
+        _layer.Children.Add(panel);
+    }
 
     public void Show(AppPage page) => _view.Show(page);
 
@@ -116,6 +137,7 @@ public sealed class MainWindow : Window
     private void OnThemeChanged()
     {
         _view.ApplyTheme(AppTheme.Current);
+        _console?.ApplyTheme();
         UseTheme();
         if (_hwnd != 0) ApplyBackdrop();
     }
@@ -132,7 +154,7 @@ public sealed class MainWindow : Window
     {
         var variant = _view.Variant;
         Native.SetAttribute(_hwnd, Native.DWMWA_USE_IMMERSIVE_DARK_MODE, variant == ThemeVariant.Dark ? 1 : 0);
-        var mica = _chrome && variant != ThemeVariant.HighContrast && !GammaTheme.Active
+        var mica = _chrome && variant != ThemeVariant.HighContrast && !TamgaTheme.Active
             && Native.SetAttribute(_hwnd, Native.DWMWA_SYSTEMBACKDROP_TYPE, DwmsbtMainWindow);
         if (mica && HwndSource.FromHwnd(_hwnd)?.CompositionTarget is { } target) target.BackgroundColor = Colors.Transparent;
         if (mica) Background = Brushes.Transparent;
@@ -161,7 +183,7 @@ public sealed class MainWindow : Window
     /// <summary>A maximized window with a custom frame hangs its resize border off the screen: pad it back in.</summary>
     private void FitMaximized()
     {
-        if (!_chrome) return;
+        if (!_chrome && !_view.ShowsCaptionButtons) return;
         var border = SystemParameters.WindowResizeBorderThickness;
         _view.Margin = WindowState == WindowState.Maximized
             ? new Thickness(border.Left + 4, border.Top + 4, border.Right + 4, border.Bottom + 4)

@@ -4,7 +4,7 @@ using System.Security.Cryptography;
 namespace BambuBar.Core.Updates;
 
 /// <summary>
-/// beta: Ed25519 (RFC 8032, pure, not prehashed) over a stream, in plain <see cref="BigInteger"/> arithmetic. .NET has
+/// bediz: Ed25519 (RFC 8032, pure, not prehashed) over a stream, in plain <see cref="BigInteger"/> arithmetic. .NET has
 /// no Ed25519; Bambu Bar shipped BouncyCastle (12 MB) for this one check. Verifying is all the app does, once per
 /// update; signing runs in the release workflow. Neither is constant-time: verifying has no secret, and the signer
 /// runs on a build machine where timing can't be observed.
