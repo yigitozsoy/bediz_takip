@@ -42,6 +42,8 @@ foreach ($errors in 'camera-errors.txt', 'panel-errors.txt', 'window-errors.txt'
 
 # 3. What the app adds while it runs (sign-in entry, settings), as if it had: the uninstaller must remove the first and
 #    keep the second.
+# A fresh runner may have no Run key yet (the app creates it itself). No -Force on an existing key: that empties it.
+if (-not (Test-Path $run)) { New-Item $run -Force | Out-Null }
 Set-ItemProperty $run -Name 'bediz' -Value "`"$app\bediz.exe`" --background"
 New-Item -ItemType Directory -Force $userData | Out-Null
 '{}' | Set-Content (Join-Path $userData 'settings.json')
